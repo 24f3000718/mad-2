@@ -1,0 +1,115 @@
+{% extends 'base.html' %}
+{% block title %}{{ drive.job_title }} — Placement Portal{% endblock %}
+
+{% block body %}
+<aside class="sidebar">
+  <div class="sidebar-brand">
+    <h5>{{ drive.company_name }}</h5>
+    <small>Drive Details</small>
+  </div>
+  <div class="sidebar-section">Navigation</div>
+  <a href="/student/dashboard">
+    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+    Back to Dashboard
+  </a>
+  <div class="sidebar-bottom">
+    <a href="/logout">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" style="width:15px;height:15px"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+      Log out
+    </a>
+  </div>
+</aside>
+
+<main class="main">
+  <div class="page-title">{{ drive.job_title }}</div>
+  <div class="page-sub">{{ drive.company_name }}</div>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for cat, msg in messages %}
+      <div class="flash {{ cat }}">{{ msg }}</div>
+    {% endfor %}
+  {% endwith %}
+
+  <div style="display:grid;grid-template-columns:2fr 1fr;gap:24px;align-items:start;">
+
+    <!-- left: details -->
+    <div>
+      <!-- quick info strip -->
+      <div class="section-block" style="margin-bottom:20px">
+        <div style="padding:16px 20px;display:flex;gap:28px;flex-wrap:wrap;">
+          <div>
+            <div style="font-size:11px;color:var(--c3);text-transform:uppercase;letter-spacing:0.5px">Location</div>
+            <div style="font-size:14px;font-weight:600;color:var(--c4);margin-top:2px">{{ drive.location or '—' }}</div>
+          </div>
+          <div>
+            <div style="font-size:11px;color:var(--c3);text-transform:uppercase;letter-spacing:0.5px">Salary</div>
+            <div style="font-size:14px;font-weight:600;color:var(--c4);margin-top:2px">{{ drive.salary or '—' }}</div>
+          </div>
+          <div>
+            <div style="font-size:11px;color:var(--c3);text-transform:uppercase;letter-spacing:0.5px">Interview</div>
+            <div style="font-size:14px;font-weight:600;color:var(--c4);margin-top:2px">{{ drive.interview_type }}</div>
+          </div>
+          <div>
+            <div style="font-size:11px;color:var(--c3);text-transform:uppercase;letter-spacing:0.5px">Deadline</div>
+            <div style="font-size:14px;font-weight:600;color:#c62828;margin-top:2px">{{ drive.deadline }}</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-block" style="margin-bottom:20px">
+        <div class="section-header"><h6>Job Description</h6></div>
+        <div style="padding:16px 20px;font-size:14px;color:#333;line-height:1.6">
+          {{ drive.job_description }}
+        </div>
+      </div>
+
+      <div class="section-block">
+        <div class="section-header"><h6>Eligibility Criteria</h6></div>
+        <div style="padding:16px 20px;font-size:14px;color:#333">
+          {{ drive.eligibility or 'Open to all eligible students.' }}
+        </div>
+      </div>
+    </div>
+
+    <!-- right: apply card -->
+    <div>
+      <div class="section-block">
+        <div class="section-header"><h6>Apply Now</h6></div>
+        <div style="padding:20px;">
+          <div style="font-size:13px;color:var(--c3);margin-bottom:16px;line-height:1.5">
+            Make sure you meet the eligibility criteria before applying.
+          </div>
+          {% if already_applied %}
+            <div class="flash success" style="margin-bottom:16px">You have already applied for this drive.</div>
+            <a href="/student/dashboard" class="btn-a btn-outline" style="width:100%;text-align:center;display:block">Back to Dashboard</a>
+          {% else %}
+            <form method="POST" action="/student/apply/{{ drive.id }}">
+              <button type="submit" class="btn-a btn-primary"
+                      style="width:100%;text-align:center;padding:10px"
+                      onclick="return confirm('Apply for {{ drive.job_title }} at {{ drive.company_name }}?')">
+                Apply for this Drive
+              </button>
+            </form>
+            <a href="/student/dashboard" class="btn-a btn-outline"
+               style="width:100%;text-align:center;display:block;margin-top:10px">Go Back</a>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- company overview -->
+      <div class="section-block" style="margin-top:20px">
+        <div class="section-header"><h6>About {{ drive.company_name }}</h6></div>
+        <div style="padding:16px 20px;">
+          <div style="font-size:13px;color:#444;line-height:1.5;margin-bottom:12px">
+            {{ drive.overview or 'No overview provided.' }}
+          </div>
+          {% if drive.website %}
+            <a href="{{ drive.website }}" target="_blank" class="btn-a btn-outline" style="font-size:12px">Visit Website</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+  </div>
+</main>
+{% endblock %}

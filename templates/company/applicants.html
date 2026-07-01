@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+{% block title %}Applicants — {{ drive.drive_name }}{% endblock %}
+
+{% block body %}
+<aside class="sidebar">
+  <div class="sidebar-brand">
+    <h5>{{ company.name }}</h5>
+    <small>Company Panel</small>
+  </div>
+  <div class="sidebar-section">Navigation</div>
+  <a href="/company/dashboard">
+    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+    Back to Dashboard
+  </a>
+  <div class="sidebar-bottom">
+    <a href="/logout">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" style="width:15px;height:15px"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+      Log out
+    </a>
+  </div>
+</aside>
+
+<main class="main">
+  <div class="page-title">{{ drive.job_title }}</div>
+  <div class="page-sub">{{ drive.drive_name }} · {{ drive.location or 'Location TBD' }} · {{ drive.salary or 'Salary TBD' }}</div>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for cat, msg in messages %}
+      <div class="flash {{ cat }}">{{ msg }}</div>
+    {% endfor %}
+  {% endwith %}
+
+  <!-- drive info strip -->
+  <div class="section-block" style="margin-bottom:24px">
+    <div style="padding:16px 20px; display:flex; gap:32px; flex-wrap:wrap;">
+      <div>
+        <div style="font-size:11px;color:var(--c3);text-transform:uppercase;letter-spacing:0.5px">Deadline</div>
+        <div style="font-size:14px;font-weight:600;color:var(--c4);margin-top:2px">{{ drive.deadline }}</div>
+      </div>
+      <div>
+        <div style="font-size:11px;color:var(--c3);text-transform:uppercase;letter-spacing:0.5px">Eligibility</div>
+        <div style="font-size:14px;font-weight:600;color:var(--c4);margin-top:2px">{{ drive.eligibility or '—' }}</div>
+      </div>
+      <div>
+        <div style="font-size:11px;color:var(--c3);text-transform:uppercase;letter-spacing:0.5px">Interview</div>
+        <div style="font-size:14px;font-weight:600;color:var(--c4);margin-top:2px">{{ drive.interview_type }}</div>
+      </div>
+      <div>
+        <div style="font-size:11px;color:var(--c3);text-transform:uppercase;letter-spacing:0.5px">Status</div>
+        <div style="margin-top:4px">
+          {% if drive.status == 'approved' %}<span class="b b-approved">Approved</span>
+          {% elif drive.status == 'closed' %}<span class="b b-closed">Closed</span>
+          {% else %}<span class="b b-pending">Pending</span>{% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- applicants table -->
+  <div class="section-block">
+    <div class="section-header">
+      <h6>Received Applications</h6>
+      <span class="count-pill">{{ applicants|length }}</span>
+    </div>
+    {% if applicants %}
+    <table>
+      <thead>
+        <tr><th>Student Name</th><th>Department</th><th>CGPA</th><th>Email</th><th>Applied On</th><th>Status</th><th>Actions</th></tr>
+      </thead>
+      <tbody>
+        {% for a in applicants %}
+        <tr>
+          <td><strong>{{ a.name }}</strong></td>
+          <td>{{ a.department }}</td>
+          <td>{{ a.cgpa }}</td>
+          <td>{{ a.email }}</td>
+          <td>{{ a.applied_date }}</td>
+          <td>
+            {% if a.status == 'Selected' %}<span class="b b-selected">Selected</span>
+            {% elif a.status == 'Shortlisted' %}<span class="b b-shortlist">Shortlisted</span>
+            {% elif a.status == 'Rejected' %}<span class="b b-rejected">Rejected</span>
+            {% else %}<span class="b b-applied">Applied</span>{% endif %}
+          </td>
+          <td>
+            <a href="/company/application/{{ a.id }}/review" class="btn-a btn-outline">Review</a>
+            {% if a.resume_path %}
+              <a href="/resume/{{ a.resume_path }}" target="_blank" class="btn-a btn-success" style="margin-left:6px">Resume</a>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+      <div class="empty">No applications received yet.</div>
+    {% endif %}
+  </div>
+</main>
+{% endblock %}

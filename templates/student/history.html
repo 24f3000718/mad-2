@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% block title %}Application History{% endblock %}
+
+{% block body %}
+<aside class="sidebar">
+  <div class="sidebar-brand">
+    <h5>{{ student.name or 'Student' }}</h5>
+    <small>Application History</small>
+  </div>
+  <div class="sidebar-section">Navigation</div>
+  <a href="/student/dashboard">
+    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+    Back to Dashboard
+  </a>
+  <a href="/student/edit_profile">
+    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+    Edit Profile
+  </a>
+  <div class="sidebar-bottom">
+    <a href="/logout">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" style="width:15px;height:15px"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+      Log out
+    </a>
+  </div>
+</aside>
+
+<main class="main">
+  <div class="page-title">Application History</div>
+  <div class="page-sub">{{ student.name }} · {{ student.department }}</div>
+
+  <div class="section-block">
+    <div class="section-header">
+      <h6>All Applications</h6>
+      <span class="count-pill">{{ history|length }}</span>
+    </div>
+    {% if history %}
+    <table>
+      <thead>
+        <tr><th>Drive No.</th><th>Interview Type</th><th>Job Title</th><th>Company</th><th>Date Applied</th><th>Result</th><th>Remark</th></tr>
+      </thead>
+      <tbody>
+        {% for h in history %}
+        <tr>
+          <td>{{ h.drive_id }}</td>
+          <td>{{ h.interview_type }}</td>
+          <td>{{ h.job_title }}</td>
+          <td>{{ h.company_name }}</td>
+          <td>{{ h.applied_date }}</td>
+          <td>
+            {% if h.status == 'Selected' %}<span class="b b-selected">Selected</span>
+            {% elif h.status == 'Shortlisted' %}<span class="b b-shortlist">Shortlisted</span>
+            {% elif h.status == 'Rejected' %}<span class="b b-rejected">Rejected</span>
+            {% else %}<span class="b b-applied">Applied</span>{% endif %}
+          </td>
+          <td style="color:var(--c3)">{{ h.remark or 'None' }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+      <div class="empty">No application history yet. <a href="/student/dashboard" style="color:var(--c3)">Browse available drives</a>.</div>
+    {% endif %}
+  </div>
+</main>
+{% endblock %}

@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Login — Placement Portal</title>
+  <style>
+    :root { --c1:#B8E3E9; --c2:#93B1B5; --c3:#4F7C82; --c4:#0B2E33; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body {
+      min-height:100vh; display:flex;
+      background: linear-gradient(135deg, #e8f4f6 0%, #f0f4f4 100%);
+      font-family:'Segoe UI', sans-serif;
+    }
+    .left {
+      width: 420px; background:var(--c4);
+      display:flex; flex-direction:column;
+      justify-content:center; padding:60px 48px;
+      color:#fff;
+    }
+    .left h1 { font-size:26px; font-weight:700; margin-bottom:8px; }
+    .left p  { font-size:14px; color:var(--c2); line-height:1.6; }
+    .left .roles { margin-top:40px; display:flex; flex-direction:column; gap:12px; }
+    .role-pill {
+      display:flex; align-items:center; gap:12px;
+      background:rgba(255,255,255,0.07); border-radius:8px;
+      padding:12px 16px;
+    }
+    .role-dot { width:8px; height:8px; border-radius:50%; background:var(--c1); flex-shrink:0; }
+    .role-label { font-size:13px; color:var(--c1); font-weight:600; }
+    .role-desc  { font-size:12px; color:var(--c2); margin-top:1px; }
+
+    .right {
+      flex:1; display:flex; align-items:center;
+      justify-content:center; padding:40px;
+    }
+    .card {
+      background:#fff; border-radius:16px;
+      padding:40px; width:100%; max-width:400px;
+      border:1px solid #ddeaec;
+    }
+    .card h2 { font-size:20px; font-weight:700; color:var(--c4); margin-bottom:4px; }
+    .card .sub { font-size:13px; color:var(--c3); margin-bottom:28px; }
+
+    .flash {
+      padding:10px 14px; border-radius:6px; font-size:13px;
+      margin-bottom:16px; border-left:4px solid;
+    }
+    .flash.danger  { background:#fdecea; border-color:#e53935; color:#c62828; }
+    .flash.warning { background:#fff8e1; border-color:#fbc02d; color:#f57f17; }
+    .flash.success { background:#e8f5e9; border-color:#4caf50; color:#2e7d32; }
+    .flash.info    { background:#e3f2fd; border-color:#1e88e5; color:#1565c0; }
+
+    .form-group { margin-bottom:16px; }
+    .form-group label {
+      display:block; font-size:11px; font-weight:600;
+      color:var(--c3); text-transform:uppercase;
+      letter-spacing:0.5px; margin-bottom:5px;
+    }
+    .form-group input {
+      width:100%; padding:10px 12px;
+      border:1px solid #ccdee0; border-radius:8px;
+      font-size:14px; outline:none; font-family:inherit;
+    }
+    .form-group input:focus { border-color:var(--c3); }
+
+    .btn-login {
+      width:100%; padding:11px;
+      background:var(--c4); color:#fff;
+      border:none; border-radius:8px;
+      font-size:14px; font-weight:600;
+      cursor:pointer; transition:background 0.15s;
+      margin-top:4px;
+    }
+    .btn-login:hover { background:var(--c3); }
+
+    .divider { text-align:center; margin:20px 0; font-size:12px; color:var(--c2); }
+    .reg-links { display:flex; gap:10px; }
+    .reg-link {
+      flex:1; text-align:center; padding:9px;
+      border:1px solid #ccdee0; border-radius:8px;
+      font-size:12px; color:var(--c3); text-decoration:none;
+      transition:background 0.15s;
+    }
+    .reg-link:hover { background:var(--c1); color:var(--c4); border-color:var(--c2); }
+  </style>
+</head>
+<body>
+
+<div class="left">
+  <h1>Placement Portal</h1>
+  <div class="roles">
+    <div class="role-pill">
+      <div class="role-dot"></div>
+      <div>
+        <div class="role-label">Admin</div>
+        <div class="role-desc">Manage companies, drives &amp; students</div>
+      </div>
+    </div>
+    <div class="role-pill">
+      <div class="role-dot" style="background:var(--c2)"></div>
+      <div>
+        <div class="role-label">Company</div>
+        <div class="role-desc">Post drives &amp; recruit students</div>
+      </div>
+    </div>
+    <div class="role-pill">
+      <div class="role-dot" style="background:#fff; opacity:0.5"></div>
+      <div>
+        <div class="role-label">Student</div>
+        <div class="role-desc">Browse &amp; apply for placements</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="right">
+  <div class="card">
+    <h2>Welcome back</h2>
+    <p class="sub">Sign in to your account</p>
+
+    {% for cat, msg in get_flashed_messages(with_categories=true) %}
+      <div class="flash {{ cat }}">{{ msg }}</div>
+    {% endfor %}
+
+    <form method="POST">
+      <div class="form-group">
+        <label>Username</label>
+        <input type="text" name="username" required autofocus placeholder="Enter your username">
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" name="password" required placeholder="Enter your password">
+      </div>
+      <button type="submit" class="btn-login">Sign In</button>
+    </form>
+
+    <div class="divider">Don't have an account?</div>
+    <div class="reg-links">
+      <a href="/register/student" class="reg-link">Register as Student</a>
+      <a href="/register/company" class="reg-link">Register as Company</a>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

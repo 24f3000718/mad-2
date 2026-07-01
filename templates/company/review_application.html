@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+{% block title %}Review Application{% endblock %}
+
+{% block body %}
+<aside class="sidebar">
+  <div class="sidebar-brand">
+    <h5>Company Panel</h5>
+    <small>Review Application</small>
+  </div>
+  <div class="sidebar-section">Navigation</div>
+  <a href="/company/drive/{{ application.drive_id }}/applicants">
+    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+    Back to Applicants
+  </a>
+  <a href="/company/dashboard">
+    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+    Dashboard
+  </a>
+  <div class="sidebar-bottom">
+    <a href="/logout">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" style="width:15px;height:15px"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+      Log out
+    </a>
+  </div>
+</aside>
+
+<main class="main">
+  <div class="page-title">Review Application</div>
+  <div class="page-sub">{{ application.job_title }}</div>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for cat, msg in messages %}
+      <div class="flash {{ cat }}">{{ msg }}</div>
+    {% endfor %}
+  {% endwith %}
+
+  <div style="display:grid; grid-template-columns:1fr 1fr; gap:24px; align-items:start;">
+
+    <!-- student info -->
+    <div class="section-block">
+      <div class="section-header"><h6>Student Details</h6></div>
+      <div style="padding:20px;">
+        <div style="display:flex; align-items:center; gap:16px; margin-bottom:20px;">
+          <div style="width:52px;height:52px;border-radius:50%;background:var(--c4);color:#fff;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;">
+            {{ application.name[0].upper() if application.name else '?' }}
+          </div>
+          <div>
+            <div style="font-size:16px;font-weight:700;color:var(--c4)">{{ application.name }}</div>
+            <div style="font-size:13px;color:var(--c3)">{{ application.department }}</div>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+          <div>
+            <div style="font-size:11px;color:var(--c3);text-transform:uppercase;letter-spacing:0.5px">CGPA</div>
+            <div style="font-size:14px;font-weight:600;color:var(--c4);margin-top:2px">{{ application.cgpa }}</div>
+          </div>
+          <div>
+            <div style="font-size:11px;color:var(--c3);text-transform:uppercase;letter-spacing:0.5px">Email</div>
+            <div style="font-size:13px;color:var(--c4);margin-top:2px">{{ application.email }}</div>
+          </div>
+          <div>
+            <div style="font-size:11px;color:var(--c3);text-transform:uppercase;letter-spacing:0.5px">Phone</div>
+            <div style="font-size:13px;color:var(--c4);margin-top:2px">{{ application.phone or '—' }}</div>
+          </div>
+          <div>
+            <div style="font-size:11px;color:var(--c3);text-transform:uppercase;letter-spacing:0.5px">Current Status</div>
+            <div style="margin-top:4px">
+              {% if application.status == 'Selected' %}<span class="b b-selected">Selected</span>
+              {% elif application.status == 'Shortlisted' %}<span class="b b-shortlist">Shortlisted</span>
+              {% elif application.status == 'Rejected' %}<span class="b b-rejected">Rejected</span>
+              {% else %}<span class="b b-applied">Applied</span>{% endif %}
+            </div>
+          </div>
+        </div>
+        {% if application.resume_path %}
+        <div style="margin-top:20px">
+          <a href="/resume/{{ application.resume_path }}" target="_blank" class="btn-a btn-outline">
+            View Resume
+          </a>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- update status -->
+    <div class="section-block">
+      <div class="section-header"><h6>Update Status</h6></div>
+      <form method="POST" action="{{ url_for('update_application', app_id=application.id) }}">
+        <div class="form-wrap">
+          <div class="form-group">
+            <label>Application Status</label>
+            <select name="status">
+              {% for s in ['Applied', 'Shortlisted', 'Selected', 'Rejected'] %}
+              <option value="{{ s }}" {{ 'selected' if application.status == s }}>{{ s }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Remark (optional)</label>
+            <input type="text" name="remark" placeholder="Any notes for this applicant..."
+                   value="{{ application.remark or '' }}">
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn-a btn-primary">Save Changes</button>
+          <a href="/company/drive/{{ application.drive_id }}/applicants" class="btn-a btn-outline">Cancel</a>
+        </div>
+      </form>
+    </div>
+
+  </div>
+</main>
+{% endblock %}

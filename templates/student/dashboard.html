@@ -1,0 +1,148 @@
+{% extends 'base.html' %}
+{% block title %}Student Dashboard — Placement Portal{% endblock %}
+
+{% block body %}
+<aside class="sidebar">
+  <div class="sidebar-brand">
+    <h5>{{ student.name or session.username }}</h5>
+    <small>Student Panel</small>
+  </div>
+
+  <div class="sidebar-section">Main</div>
+  <a href="#top">
+    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+    Dashboard
+  </a>
+
+  <div class="sidebar-section">Placement</div>
+  <a href="#section-drives">
+    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+    Browse Drives
+  </a>
+  <a href="#section-applied">
+    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+    Applied Drives
+  </a>
+  <a href="/student/history">
+    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+    History
+  </a>
+
+  <div class="sidebar-section">Account</div>
+  <a href="/student/edit_profile">
+    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+    Edit Profile
+  </a>
+
+  <div class="sidebar-bottom">
+    <a href="/logout">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" style="width:15px;height:15px"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+      Log out
+    </a>
+  </div>
+</aside>
+
+<main class="main" id="top">
+
+  <div class="page-title">Dashboard</div>
+  <div class="page-sub">Welcome, {{ student.name or session.username }} — {{ student.department or 'No department set' }} · CGPA: {{ student.cgpa or '—' }}</div>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for cat, msg in messages %}
+      <div class="flash {{ cat }}">{{ msg }}</div>
+    {% endfor %}
+  {% endwith %}
+
+  <!-- stats -->
+  <div class="stat-grid">
+    <div class="stat-card highlight">
+      <div class="label">Available Drives</div>
+      <div class="value">{{ drives|length }}</div>
+      <div class="sub">Open to apply</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">Applied</div>
+      <div class="value">{{ applications|length }}</div>
+      <div class="sub">Total applications</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">Shortlisted</div>
+      <div class="value">{{ applications|selectattr('status','equalto','Shortlisted')|list|length }}</div>
+      <div class="sub">In progress</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">Selected</div>
+      <div class="value">{{ applications|selectattr('status','equalto','Selected')|list|length }}</div>
+      <div class="sub">Offers received</div>
+    </div>
+  </div>
+
+  <!-- browse drives -->
+  <div class="section-block" id="section-drives">
+    <div class="section-header">
+      <h6>Available Placement Drives</h6>
+      <span class="count-pill">{{ drives|length }}</span>
+    </div>
+    {% if drives %}
+    <table>
+      <thead>
+        <tr><th>Sr No.</th><th>Drive Name</th><th>Company</th><th>Job Title</th><th>Deadline</th><th>Actions</th></tr>
+      </thead>
+      <tbody>
+        {% for d in drives %}
+        <tr>
+          <td>{{ d.id }}</td>
+          <td>{{ d.drive_name }}</td>
+          <td>{{ d.company_name }}</td>
+          <td>{{ d.job_title }}</td>
+          <td>{{ d.deadline }}</td>
+          <td>
+            <a href="/student/drive/{{ d.id }}" class="btn-a btn-outline">View Details</a>
+            {% if d.id in applied_ids %}
+              <span class="b b-applied" style="margin-left:8px">Applied</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+      <div class="empty">No approved drives available right now.</div>
+    {% endif %}
+  </div>
+
+  <!-- applied drives -->
+  <div class="section-block" id="section-applied">
+    <div class="section-header">
+      <h6>Applied Drives</h6>
+      <span class="count-pill">{{ applications|length }}</span>
+    </div>
+    {% if applications %}
+    <table>
+      <thead>
+        <tr><th>Sr No.</th><th>Drive Name</th><th>Company</th><th>Date Applied</th><th>Status</th></tr>
+      </thead>
+      <tbody>
+        {% for a in applications %}
+        <tr>
+          <td>{{ a.id }}</td>
+          <td>{{ a.drive_name }}</td>
+          <td>{{ a.company_name }}</td>
+          <td>{{ a.applied_date }}</td>
+          <td>
+            {% if a.status == 'Selected' %}<span class="b b-selected">Selected</span>
+            {% elif a.status == 'Shortlisted' %}<span class="b b-shortlist">Shortlisted</span>
+            {% elif a.status == 'Rejected' %}<span class="b b-rejected">Rejected</span>
+            {% else %}<span class="b b-applied">Applied</span>{% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+      <div class="empty">You haven't applied to any drives yet.</div>
+    {% endif %}
+  </div>
+
+</main>
+{% endblock %}

@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin Dashboard — Placement Portal</title>
+  <style>
+    :root {
+      --c1: #B8E3E9;
+      --c2: #93B1B5;
+      --c3: #4F7C82;
+      --c4: #0B2E33;
+      --sidebar-w: 220px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: #f0f4f4;
+      font-family: 'Segoe UI', sans-serif;
+      color: #1a1a1a;
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* sidebar */
+    .sidebar {
+      width: var(--sidebar-w);
+      background: var(--c4);
+      color: #cde8eb;
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: 0; left: 0;
+      height: 100vh;
+      z-index: 100;
+      overflow-y: auto;
+    }
+    .sidebar-brand {
+      padding: 24px 20px 16px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      flex-shrink: 0;
+    }
+    .sidebar-brand h5 { color: #fff; font-size: 15px; font-weight: 700; margin: 0; }
+    .sidebar-brand small { color: var(--c2); font-size: 11px; }
+    .sidebar-section {
+      padding: 20px 16px 6px;
+      font-size: 10px;
+      letter-spacing: 1.2px;
+      color: var(--c3);
+      text-transform: uppercase;
+      flex-shrink: 0;
+    }
+    .sidebar a {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 20px;
+      color: var(--c1);
+      text-decoration: none;
+      font-size: 13.5px;
+      transition: background 0.15s;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .sidebar a:hover, .sidebar a.active {
+      background: rgba(255,255,255,0.09);
+      color: #fff;
+    }
+    .sidebar a svg { width: 16px; height: 16px; flex-shrink: 0; opacity: 0.75; }
+    .sidebar-bottom {
+      margin-top: auto;
+      padding: 16px;
+      border-top: 1px solid rgba(255,255,255,0.08);
+      flex-shrink: 0;
+    }
+    .sidebar-bottom a { padding: 8px 4px; color: var(--c2); font-size: 13px; }
+
+    /* main */
+    .main { margin-left: var(--sidebar-w); flex: 1; padding: 32px 36px; }
+    .page-title { font-size: 22px; font-weight: 700; color: var(--c4); }
+    .page-sub   { font-size: 13px; color: var(--c3); margin-top: 3px; margin-bottom: 20px; }
+
+    /* flash */
+    .flash { background: #e8f5e9; border-left: 4px solid #4caf50; padding: 10px 16px;
+             border-radius: 6px; font-size: 13px; color: #2e7d32; margin-bottom: 20px; }
+    .flash.danger { background: #fdecea; border-color: #e53935; color: #c62828; }
+    .flash.warning { background: #fff8e1; border-color: #fbc02d; color: #f57f17; }
+    .flash.info { background: #e3f2fd; border-color: #1e88e5; color: #1565c0; }
+
+    /* stat grid */
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+    .stat-card {
+      background: #fff;
+      border-radius: 12px;
+      padding: 20px 22px;
+      border: 1px solid #ddeaec;
+    }
+    .stat-card.highlight { background: var(--c4); }
+    .stat-card .label {
+      font-size: 11px; font-weight: 600; text-transform: uppercase;
+      letter-spacing: 0.6px; color: var(--c3);
+    }
+    .stat-card.highlight .label { color: var(--c2); }
+    .stat-card .value {
+      font-size: 34px; font-weight: 700; color: var(--c4);
+      line-height: 1.1; margin: 6px 0 4px;
+    }
+    .stat-card.highlight .value { color: #fff; }
+    .stat-card .sub { font-size: 12px; color: var(--c2); }
+
+    /* section blocks */
+    .section-block {
+      background: #fff;
+      border-radius: 12px;
+      border: 1px solid #ddeaec;
+      margin-bottom: 28px;
+      overflow: hidden;
+    }
+    .section-header {
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #eaf1f2;
+    }
+    .section-header h6 { font-size: 14px; font-weight: 600; color: var(--c4); margin: 0; }
+    .count-pill {
+      background: var(--c1); color: var(--c4);
+      font-size: 11px; font-weight: 700;
+      padding: 2px 9px; border-radius: 20px;
+    }
+
+    /* search */
+    .search-row { padding: 16px 20px; display: flex; gap: 0; }
+    .search-row input {
+      flex: 1; border: 1px solid #ccdee0; border-radius: 8px 0 0 8px;
+      padding: 9px 14px; font-size: 13px; outline: none;
+    }
+    .search-row input:focus { border-color: var(--c3); }
+    .search-row select {
+      border: 1px solid #ccdee0; border-left: none;
+      padding: 9px 10px; font-size: 13px; background: #f8fafb; outline: none;
+    }
+    .search-row button {
+      background: var(--c4); color: #fff; border: none;
+      padding: 9px 18px; font-size: 13px;
+      border-radius: 0 8px 8px 0; cursor: pointer;
+    }
+    .search-row button:hover { background: var(--c3); }
+    .search-results { padding: 0 20px 14px; }
+    .result-item {
+      padding: 8px 12px; border-radius: 6px;
+      font-size: 13px; color: var(--c4);
+      background: #f5fafb; margin-bottom: 4px;
+    }
+    .no-result { font-size: 13px; color: var(--c3); padding: 4px 0; }
+
+    /* table */
+    table { width: 100%; border-collapse: collapse; }
+    thead tr { background: #f5fafb; }
+    th {
+      padding: 10px 20px; font-size: 11px; font-weight: 600;
+      color: var(--c3); text-transform: uppercase; letter-spacing: 0.6px;
+      border-bottom: 1px solid #eaf1f2; text-align: left;
+    }
+    td {
+      padding: 13px 20px; font-size: 13px; color: #2c2c2c;
+      border-bottom: 1px solid #f2f7f8;
+    }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #f8fcfc; }
+    .empty { padding: 18px 20px; font-size: 13px; color: var(--c3); }
+
+    /* badges */
+    .b { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+    .b-active    { background: #e6f4ea; color: #2e7d32; }
+    .b-black     { background: #fdecea; color: #c62828; }
+    .b-pending   { background: #fff8e1; color: #f57f17; }
+    .b-approved  { background: #e6f4ea; color: #2e7d32; }
+    .b-rejected  { background: #fdecea; color: #c62828; }
+
+    /* action buttons */
+    .btn-a {
+      display: inline-block; text-decoration: none;
+      padding: 5px 13px; border-radius: 6px; font-size: 12px; cursor: pointer;
+      transition: background 0.15s;
+    }
+    .btn-approve  { background: #fff; border: 1px solid var(--c2); color: var(--c4); }
+    .btn-approve:hover { background: var(--c1); }
+    .btn-reject   { background: #fff; border: 1px solid #f5c6c6; color: #c62828; margin-left: 6px; }
+    .btn-reject:hover { background: #fdecea; }
+    .btn-blk      { background: var(--c4); border: 1px solid var(--c4); color: #fff; }
+    .btn-blk:hover { background: var(--c3); }
+    .btn-unblk    { background: #fff; border: 1px solid var(--c3); color: var(--c3); }
+  </style>
+</head>
+<body>
+
+<!-- sidebar -->
+<aside class="sidebar">
+  <div class="sidebar-brand">
+    <h5>Placement Portal</h5>
+    <small>Admin Panel</small>
+  </div>
+
+  <div class="sidebar-section">Main</div>
+  <a href="#top">
+    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+    Dashboard
+  </a>
+
+  <div class="sidebar-section">Manage</div>
+  <a href="#section-approvals">
+    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+    Company Approvals
+  </a>
+  <a href="#section-drives">
+    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+    Drive Approvals
+  </a>
+  <a href="#section-students">
+    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+    Students
+  </a>
+  <a href="#section-companies">
+    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+    Companies
+  </a>
+
+  <div class="sidebar-bottom">
+    <a href="/logout">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" style="width:15px;height:15px"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+      Log out
+    </a>
+  </div>
+</aside>
+
+<!-- main -->
+<main class="main" id="top">
+
+  <div class="page-title">Dashboard</div>
+  <div class="page-sub">Welcome back, Admin — here's what's happening today.</div>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for cat, msg in messages %}
+      <div class="flash {{ cat }}">{{ msg }}</div>
+    {% endfor %}
+  {% endwith %}
+
+  <!-- stats -->
+  <div class="stat-grid">
+    <div class="stat-card highlight">
+      <div class="label">Total Students</div>
+      <div class="value">{{ stats.students }}</div>
+      <div class="sub">Registered</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">Companies</div>
+      <div class="value">{{ stats.companies }}</div>
+      <div class="sub">Registered</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">Placement Drives</div>
+      <div class="value">{{ stats.drives }}</div>
+      <div class="sub">Total posted</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">Applications</div>
+      <div class="value">{{ stats.applications }}</div>
+      <div class="sub">Submitted</div>
+    </div>
+  </div>
+
+  <!-- search -->
+  <div class="section-block">
+    <form method="GET">
+      <div class="search-row">
+        <input type="text" name="q" value="{{ q }}" placeholder="Search by name or email...">
+        <select name="type">
+          <option value="student" {% if stype=='student' %}selected{% endif %}>Students</option>
+          <option value="company" {% if stype=='company' %}selected{% endif %}>Companies</option>
+        </select>
+        <button type="submit">Search</button>
+      </div>
+    </form>
+    {% if q and search_results %}
+      <div class="search-results">
+        {% for r in search_results %}
+          <div class="result-item">{{ r.name }} — {{ r.username }}</div>
+        {% endfor %}
+      </div>
+    {% elif q %}
+      <div class="search-results"><span class="no-result">No results found for "{{ q }}".</span></div>
+    {% endif %}
+  </div>
+
+  <!-- company approvals -->
+  <div class="section-block" id="section-approvals">
+    <div class="section-header">
+      <h6>Pending Company Approvals</h6>
+      <span class="count-pill">{{ pending_companies|length }}</span>
+    </div>
+    {% if pending_companies %}
+    <table>
+      <thead><tr><th>Company</th><th>HR Contact</th><th>Actions</th></tr></thead>
+      <tbody>
+        {% for c in pending_companies %}
+        <tr>
+          <td>{{ c.name }}</td>
+          <td>{{ c.hr_contact }}</td>
+          <td>
+            <a href="/admin/company/{{ c.id }}/approve" class="btn-a btn-approve">Approve</a>
+            <a href="/admin/company/{{ c.id }}/reject"  class="btn-a btn-reject">Reject</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+      <div class="empty">No pending company approvals.</div>
+    {% endif %}
+  </div>
+
+  <!-- drive approvals -->
+  <div class="section-block" id="section-drives">
+    <div class="section-header">
+      <h6>Pending Drive Approvals</h6>
+      <span class="count-pill">{{ pending_drives|length }}</span>
+    </div>
+    {% if pending_drives %}
+    <table>
+      <thead><tr><th>Drive Name</th><th>Company</th><th>Job Title</th><th>Deadline</th><th>Actions</th></tr></thead>
+      <tbody>
+        {% for d in pending_drives %}
+        <tr>
+          <td>{{ d.drive_name }}</td>
+          <td>{{ d.company_name }}</td>
+          <td>{{ d.job_title }}</td>
+          <td>{{ d.deadline }}</td>
+          <td>
+            <a href="/admin/drive/{{ d.id }}/approve" class="btn-a btn-approve">Approve</a>
+            <a href="/admin/drive/{{ d.id }}/reject"  class="btn-a btn-reject">Reject</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+      <div class="empty">No pending drive approvals.</div>
+    {% endif %}
+  </div>
+
+  <!-- students -->
+  <div class="section-block" id="section-students">
+    <div class="section-header">
+      <h6>Registered Students</h6>
+      <span class="count-pill">{{ all_students|length }}</span>
+    </div>
+    <table>
+      <thead><tr><th>Name</th><th>Department</th><th>CGPA</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody>
+        {% for s in all_students %}
+        <tr>
+          <td>{{ s.name }}</td>
+          <td>{{ s.department }}</td>
+          <td>{{ s.cgpa }}</td>
+          <td>
+            {% if s.is_blacklisted %}
+              <span class="b b-black">Blacklisted</span>
+            {% else %}
+              <span class="b b-active">Active</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if s.is_blacklisted %}
+              <a href="/admin/student/{{ s.id }}/unblacklist" class="btn-a btn-unblk">Unblacklist</a>
+            {% else %}
+              <a href="/admin/student/{{ s.id }}/blacklist" class="btn-a btn-blk">Blacklist</a>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- companies -->
+  <div class="section-block" id="section-companies">
+    <div class="section-header">
+      <h6>Registered Companies</h6>
+      <span class="count-pill">{{ all_companies|length }}</span>
+    </div>
+    <table>
+      <thead><tr><th>Company</th><th>HR Contact</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody>
+        {% for c in all_companies %}
+        <tr>
+          <td>{{ c.name }}</td>
+          <td>{{ c.hr_contact }}</td>
+          <td>
+            {% if c.approval_status == 'approved' %}
+              <span class="b b-approved">Approved</span>
+            {% elif c.approval_status == 'rejected' %}
+              <span class="b b-rejected">Rejected</span>
+            {% else %}
+              <span class="b b-pending">Pending</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if c.is_blacklisted %}
+              <span class="b b-black">Blacklisted</span>
+            {% else %}
+              <a href="/admin/company/{{ c.id }}/blacklist" class="btn-a btn-blk">Blacklist</a>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+</main>
+
+</body>
+</html>
