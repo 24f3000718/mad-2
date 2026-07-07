@@ -1,6 +1,7 @@
 from flask import Flask, request, session, jsonify, send_from_directory
 from werkzeug.security import generate_password_hash, check_password_hash
 from werkzeug.utils import secure_filename
+from flask_caching import Cache
 from functools import wraps
 from datetime import date
 import sqlite3
@@ -11,6 +12,13 @@ app.secret_key = 'placement_portal_2024'
 
 UPLOAD_FOLDER = os.path.join('static', 'uploads')
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
+
+# ── Redis Cache ───────────────────────────────────────────────────────────────
+app.config['CACHE_TYPE']            = 'RedisCache'
+app.config['CACHE_REDIS_URL']       = 'redis://localhost:6379/0'
+app.config['CACHE_DEFAULT_TIMEOUT'] = 300   # 5 minutes default
+
+cache = Cache(app)
 
 # ─── DB ───────────────────────────────────────────────────────────────────────
 
@@ -235,6 +243,7 @@ def api_register_student():
              data['department'], cgpa)
         )
         db.commit()
+        cache.delete('admin_stats')   # new student → update count
         return jsonify({'message': 'Registered successfully! Please log in.'})
     except sqlite3.IntegrityError:
         return jsonify({'error': 'Username already taken'}), 409
@@ -262,6 +271,7 @@ def api_register_company():
             (user_id, data['name'], data['hr_contact'], data['website'])
         )
         db.commit()
+        cache.delete('admin_stats')   # new company → update count
         return jsonify({'message': 'Registration submitted! Wait for admin approval.'})
     except sqlite3.IntegrityError:
         return jsonify({'error': 'Username already taken'}), 409
@@ -271,6 +281,7 @@ def api_register_company():
 
 @app.route('/api/admin/stats')
 @login_required(role='admin')
+@cache.cached(timeout=300, key_prefix='admin_stats')
 def api_admin_stats():
     db = get_db()
     stats = {
@@ -385,6 +396,8 @@ def api_admin_drive_action(drive_id, action):
     else:
         return jsonify({'error': 'Invalid action'}), 400
     db.commit()
+    cache.delete('approved_drives')   # invalidate drives cache
+    cache.delete('admin_stats')       # invalidate stats cache
     return jsonify({'message': f'Drive {action}d successfully'})
 
 
@@ -457,6 +470,7 @@ def api_create_drive():
          data.get('interview_type', 'In-person'))
     )
     db.commit()
+    cache.delete('admin_stats')   # new drive → update count
     return jsonify({'message': 'Drive submitted for admin approval'})
 
 
@@ -576,6 +590,22 @@ def api_upload_resume():
     return jsonify({'message': 'Resume uploaded', 'resume_path': f'static/uploads/{filename}'})
 
 
+def get_approved_drives():
+    """Cached helper — returns approved drives list (cache shared across students)."""
+    cached = cache.get('approved_drives')
+    if cached is not None:
+        return cached
+    db = get_db()
+    drives = rows_to_list(db.execute(
+        "SELECT d.*, c.name as company_name FROM drives d "
+        "JOIN companies c ON d.company_id = c.id "
+        "WHERE d.status = 'approved' AND c.is_blacklisted = 0 "
+        "ORDER BY d.id DESC"
+    ).fetchall())
+    cache.set('approved_drives', drives, timeout=600)  # 10 min
+    return drives
+
+
 @app.route('/api/student/drives')
 @login_required(role='student')
 def api_student_drives():
@@ -584,12 +614,7 @@ def api_student_drives():
         "SELECT id FROM students WHERE user_id = ?", (session['user_id'],)
     ).fetchone()
 
-    drives = db.execute(
-        "SELECT d.*, c.name as company_name FROM drives d "
-        "JOIN companies c ON d.company_id = c.id "
-        "WHERE d.status = 'approved' AND c.is_blacklisted = 0 "
-        "ORDER BY d.id DESC"
-    ).fetchall()
+    drives = get_approved_drives()
 
     applied_ids = [
         row['drive_id'] for row in db.execute(
@@ -598,7 +623,7 @@ def api_student_drives():
     ]
 
     return jsonify({
-        'drives': rows_to_list(drives),
+        'drives': drives,
         'applied_ids': applied_ids
     })
 
@@ -672,6 +697,38 @@ def api_student_applications():
         (student['id'],)
     ).fetchall()
     return jsonify(rows_to_list(rows))
+
+
+# ─── ASYNC JOBS ───────────────────────────────────────────────────────────────
+
+@app.route('/api/student/export-csv', methods=['POST'])
+@login_required(role='student')
+def api_export_csv():
+    """Triggers the CSV export background task for the logged-in student."""
+    try:
+        from tasks import export_applications_csv
+        task = export_applications_csv.delay(session['user_id'])
+        return jsonify({
+            'message': 'Export started! You will receive an email with the CSV shortly.',
+            'task_id': task.id
+        })
+    except Exception as e:
+        return jsonify({'error': f'Could not start export: {str(e)}'}), 500
+
+
+@app.route('/api/student/export-status/<task_id>')
+@login_required(role='student')
+def api_export_status(task_id):
+    """Poll task status from Celery."""
+    try:
+        from celery_app import celery
+        result = celery.AsyncResult(task_id)
+        return jsonify({
+            'state':  result.state,
+            'result': result.result if result.ready() else None
+        })
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
 
 
 # ─── STATIC FILE SERVING ──────────────────────────────────────────────────────

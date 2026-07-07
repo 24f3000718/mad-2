@@ -759,7 +759,17 @@
 
       <!-- ═══════════════════════════════ STUDENT APPLICATIONS ══ -->
       <div v-if="page === 'student-applications'">
-        <div class="section-header"><i class="bi bi-card-list"></i> My Applications</div>
+        <div class="section-header d-flex align-items-center justify-content-between">
+          <span><i class="bi bi-card-list"></i> My Applications</span>
+          <button class="btn btn-sm btn-outline-success" @click="triggerCsvExport" :disabled="exportLoading">
+            <span v-if="exportLoading" class="spinner-border spinner-border-sm me-1"></span>
+            <i v-else class="bi bi-download me-1"></i>
+            {{ exportLoading ? 'Exporting…' : 'Export as CSV' }}
+          </button>
+        </div>
+
+        <div v-if="exportMsg" :class="'pp-alert ' + exportMsgType">{{ exportMsg }}</div>
+
         <div class="pp-loading" v-if="loading"><div class="spinner-border text-primary"></div></div>
         <div v-else-if="studentApplications.length === 0" class="text-center text-muted py-5">
           <i class="bi bi-inbox fs-1"></i><br>You haven't applied to any drives yet.
@@ -881,6 +891,9 @@ createApp({
     const driveAlreadyApplied = ref(false);
     const driveSearch         = ref('');
     const resumeFile          = ref(null);
+    const exportLoading       = ref(false);
+    const exportMsg           = ref('');
+    const exportMsgType       = ref('info');
 
     // ── Helpers ───────────────────────────────────────
     const showAlert = (msg, type='info', ms=4000) => {
@@ -1153,6 +1166,41 @@ createApp({
 
     const onResumeChange = (e) => { resumeFile.value = e.target.files[0] || null; };
 
+    // ── CSV Export ────────────────────────────────────
+    const triggerCsvExport = async () => {
+      exportLoading.value = true;
+      exportMsg.value = '';
+      try {
+        const data = await api('POST', '/api/student/export-csv');
+        exportMsg.value     = data.message;
+        exportMsgType.value = 'success';
+
+        // Poll task status every 3s to confirm completion
+        const taskId = data.task_id;
+        const poll = setInterval(async () => {
+          try {
+            const status = await api('GET', `/api/student/export-status/${taskId}`);
+            if (status.state === 'SUCCESS') {
+              clearInterval(poll);
+              exportLoading.value = false;
+              exportMsg.value = '✅ Export done! Check your email for the CSV.';
+              exportMsgType.value = 'success';
+            } else if (status.state === 'FAILURE') {
+              clearInterval(poll);
+              exportLoading.value = false;
+              exportMsg.value = 'Export failed. Please try again.';
+              exportMsgType.value = 'error';
+            }
+          } catch (_) { clearInterval(poll); exportLoading.value = false; }
+        }, 3000);
+
+      } catch (e) {
+        exportMsg.value     = e.message;
+        exportMsgType.value = 'error';
+        exportLoading.value = false;
+      }
+    };
+
     // ── Init ──────────────────────────────────────────
     onMounted(() => { checkSession(); });
 
@@ -1172,7 +1220,8 @@ createApp({
       searchAdminCompanies, searchAdminStudents,
       doCreateDrive, closeDrive, viewApplicants, updateAppStatus,
       applyDrive, viewDriveDetail,
-      doUpdateProfile, onResumeChange
+      doUpdateProfile, onResumeChange,
+      exportLoading, exportMsg, exportMsgType, triggerCsvExport
     };
   }
 }).mount('#app');
