@@ -43,27 +43,6 @@ Admin is created automatically on first run.
 
 ---
 
-## Running Background Jobs (Optional — needs Redis)
-
-Make sure Redis is running:
-```bash
-# Windows: download Redis from https://redis.io/download
-# Mac:     brew install redis && redis-server
-# Linux:   sudo apt install redis && redis-server
-redis-server
-```
-
-Then in separate terminals:
-```bash
-# Terminal 2 — Celery worker (processes jobs)
-celery -A celery_app worker --loglevel=info
-
-# Terminal 3 — Celery beat (runs scheduled jobs)
-celery -A celery_app beat --loglevel=info
-```
-
----
-
 ## Email Setup (for reminders + CSV export)
 
 Set these environment variables before running:
@@ -91,7 +70,7 @@ python app.py
 
 ## Features Implemented
 
-### Core (Days 1–6)
+### Core 
 - [x] Flask pure JSON API — no Jinja2 HTML rendering
 - [x] Vue 3 SPA via CDN — single `index.html`, no build step
 - [x] Session-based auth with role detection (admin / company / student)
@@ -108,12 +87,12 @@ python app.py
 - [x] Resume upload (PDF/DOC)
 - [x] Search — companies and students
 
-### Background Jobs (Days 7–8)
+### Background Jobs 
 - [x] CSV export — async Celery task, emails CSV to student
 - [x] Daily deadline reminders — emails students about drives closing in 3 days
 - [x] Monthly HTML report — emails admin with placement statistics
 
-### UI & Polish (Days 9–10)
+### UI & Polish 
 - [x] Chart.js — bar chart (application statuses), doughnut chart (drive overview)
 - [x] Bootstrap 5 — responsive layout, mobile-friendly
 - [x] Drive cards with "CLOSING SOON" badge
