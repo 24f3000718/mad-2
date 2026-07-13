@@ -1,437 +1,490 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Placement Portal — GNITS</title>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Placement Portal — GNITS</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+<style>
+:root {
+  --sidebar: #0d2b2b;
+  --sidebar-hover: #1a3d3d;
+  --sidebar-active: #1e4a4a;
+  --accent: #4db8b8;
+  --bg: #eef2f2;
+  --card-bg: #ffffff;
+  --text-dark: #0d2b2b;
+  --text-muted: #6b7280;
+  --border: #e5e7eb;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--bg); font-family: 'Segoe UI', system-ui, sans-serif; min-height: 100vh; }
+[v-cloak] { display: none; }
 
-  <!-- Bootstrap 5 -->
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
-  <!-- Bootstrap Icons -->
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+/* ── LOGIN PAGE ── */
+.login-wrap {
+  display: flex; min-height: 100vh;
+}
+.login-left {
+  width: 380px; min-width: 320px;
+  background: var(--sidebar);
+  display: flex; flex-direction: column;
+  justify-content: center; padding: 3rem 2.5rem;
+}
+.login-left h1 { color: #fff; font-size: 1.75rem; font-weight: 800; margin-bottom: 2.5rem; }
+.role-card {
+  background: var(--sidebar-hover); border-radius: 10px;
+  padding: 1rem 1.25rem; margin-bottom: .75rem; cursor: default;
+  display: flex; align-items: center; gap: .75rem;
+}
+.role-card .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); flex-shrink: 0; }
+.role-card .role-name { color: var(--accent); font-weight: 700; font-size: .9rem; }
+.role-card .role-desc { color: #94a3b8; font-size: .78rem; margin-top: 2px; }
+.login-right {
+  flex: 1; background: var(--bg);
+  display: flex; align-items: center; justify-content: center; padding: 2rem;
+}
+.login-card {
+  background: #fff; border-radius: 16px;
+  box-shadow: 0 4px 24px rgba(0,0,0,.08);
+  padding: 2.5rem 2rem; width: 100%; max-width: 420px;
+}
+.login-card h2 { font-size: 1.5rem; font-weight: 800; color: var(--text-dark); margin-bottom: .25rem; }
+.login-card .sub { color: var(--text-muted); font-size: .875rem; margin-bottom: 1.75rem; }
+.pp-label { font-size: .72rem; font-weight: 700; letter-spacing: .8px; text-transform: uppercase; color: var(--text-muted); margin-bottom: .4rem; display: block; }
+.pp-input { width: 100%; border: 1.5px solid var(--border); border-radius: 8px; padding: .6rem .9rem; font-size: .9rem; outline: none; transition: border-color .15s; }
+.pp-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(77,184,184,.15); }
+.btn-signin { width: 100%; background: var(--text-dark); color: #fff; border: none; border-radius: 8px; padding: .75rem; font-size: .95rem; font-weight: 700; cursor: pointer; transition: background .15s; margin-top: .25rem; }
+.btn-signin:hover { background: #1a3d3d; }
+.btn-signin:disabled { opacity: .6; cursor: not-allowed; }
+.reg-links { display: flex; gap: .75rem; margin-top: .75rem; }
+.btn-reg { flex: 1; border: 1.5px solid var(--border); background: #fff; border-radius: 8px; padding: .55rem; font-size: .82rem; color: var(--text-dark); font-weight: 600; cursor: pointer; transition: border-color .15s; }
+.btn-reg:hover { border-color: var(--accent); color: var(--accent); }
 
-  <style>
-    :root {
-      --pp-primary:   #0d6efd;
-      --pp-sidebar:   #0f172a;
-      --pp-accent:    #38bdf8;
-      --pp-success:   #22c55e;
-      --pp-danger:    #ef4444;
-      --pp-warning:   #f59e0b;
-    }
+/* ── AUTH FORMS (register) ── */
+.auth-wrap { min-height: 100vh; background: var(--bg); display: flex; align-items: center; justify-content: center; padding: 2rem; }
+.auth-card { background: #fff; border-radius: 16px; box-shadow: 0 4px 24px rgba(0,0,0,.08); padding: 2.25rem 2rem; width: 100%; max-width: 500px; }
+.auth-card h2 { font-size: 1.3rem; font-weight: 800; color: var(--text-dark); margin-bottom: .25rem; }
+.auth-card .sub { color: var(--text-muted); font-size: .85rem; margin-bottom: 1.5rem; }
 
-    body { background: #f1f5f9; font-family: 'Segoe UI', system-ui, sans-serif; min-height: 100vh; }
+/* ── MAIN APP LAYOUT ── */
+.app-wrap { display: flex; min-height: 100vh; }
 
-    /* ── Auth pages ── */
-    .auth-wrapper {
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 60%, #0369a1 100%);
-    }
-    .auth-card {
-      width: 100%;
-      max-width: 430px;
-      background: #fff;
-      border-radius: 16px;
-      box-shadow: 0 20px 60px rgba(0,0,0,0.25);
-      padding: 2.5rem 2rem;
-    }
-    .auth-logo { font-size: 2rem; font-weight: 800; color: var(--pp-primary); letter-spacing: -1px; }
-    .auth-sub  { color: #64748b; font-size: 0.875rem; margin-top: 2px; }
+/* Sidebar */
+.sidebar {
+  width: 220px; min-width: 220px;
+  background: var(--sidebar);
+  display: flex; flex-direction: column;
+  position: fixed; top: 0; left: 0; height: 100vh;
+  z-index: 100; padding: 1.5rem 0;
+}
+.sidebar-brand { padding: 0 1.25rem 1.5rem; border-bottom: 1px solid #1e3d3d; margin-bottom: 1rem; }
+.sidebar-brand .brand-name { color: #fff; font-weight: 800; font-size: 1rem; }
+.sidebar-brand .brand-sub { color: #4db8b8; font-size: .72rem; margin-top: 2px; }
+.sidebar-section { padding: .25rem 1.25rem .5rem; font-size: .65rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #4a6b6b; margin-top: .5rem; }
+.sidebar-link {
+  display: flex; align-items: center; gap: .65rem;
+  padding: .6rem 1.25rem; color: #94a3b8;
+  text-decoration: none; font-size: .85rem; font-weight: 500;
+  transition: all .15s; cursor: pointer; border: none; background: none; width: 100%; text-align: left;
+}
+.sidebar-link:hover { background: var(--sidebar-hover); color: #fff; }
+.sidebar-link.active { background: var(--sidebar-active); color: var(--accent); }
+.sidebar-link i { font-size: 1rem; width: 18px; }
+.sidebar-bottom { margin-top: auto; padding: 1rem 1.25rem; border-top: 1px solid #1e3d3d; }
+.sidebar-user { color: #94a3b8; font-size: .78rem; margin-bottom: .75rem; }
+.sidebar-user span { color: var(--accent); font-weight: 700; display: block; font-size: .85rem; }
+.btn-logout { display: flex; align-items: center; gap: .5rem; color: #94a3b8; font-size: .82rem; background: none; border: none; cursor: pointer; padding: 0; }
+.btn-logout:hover { color: #ef4444; }
 
-    /* ── Navbar ── */
-    .pp-navbar {
-      background: var(--pp-sidebar);
-      padding: 0.75rem 1.5rem;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      position: sticky;
-      top: 0;
-      z-index: 100;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.3);
-    }
-    .pp-navbar .brand { color: var(--pp-accent); font-weight: 800; font-size: 1.15rem; letter-spacing: -0.5px; text-decoration: none; }
-    .pp-navbar .nav-links a {
-      color: #94a3b8;
-      text-decoration: none;
-      margin-left: 1.25rem;
-      font-size: 0.875rem;
-      transition: color .15s;
-    }
-    .pp-navbar .nav-links a:hover,
-    .pp-navbar .nav-links a.active { color: #fff; }
-    .pp-navbar .nav-links a.active { font-weight: 600; }
-    .pp-navbar .user-pill {
-      background: #1e293b;
-      border-radius: 20px;
-      padding: 4px 12px 4px 8px;
-      color: #cbd5e1;
-      font-size: 0.8rem;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .role-badge {
-      font-size: 0.7rem;
-      padding: 2px 7px;
-      border-radius: 10px;
-      font-weight: 600;
-      text-transform: uppercase;
-    }
-    .role-badge.admin   { background: #7c3aed; color: #fff; }
-    .role-badge.company { background: #0369a1; color: #fff; }
-    .role-badge.student { background: #059669; color: #fff; }
+/* Main content */
+.main-content { margin-left: 220px; flex: 1; padding: 2rem 2.25rem; min-height: 100vh; }
+.page-title { font-size: 1.6rem; font-weight: 800; color: var(--text-dark); margin-bottom: .25rem; }
+.page-sub { color: var(--text-muted); font-size: .875rem; margin-bottom: 1.75rem; }
 
-    /* ── Main content ── */
-    .pp-main { padding: 2rem 1.5rem; max-width: 1200px; margin: 0 auto; }
+/* ── STAT CARDS ── */
+.stat-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(200px,1fr)); gap: 1rem; margin-bottom: 1.75rem; }
+.stat-card { background: #fff; border-radius: 12px; padding: 1.4rem 1.5rem; box-shadow: 0 1px 4px rgba(0,0,0,.06); }
+.stat-card.dark { background: var(--text-dark); }
+.stat-card .stat-label { font-size: .68rem; font-weight: 700; letter-spacing: .8px; text-transform: uppercase; color: var(--text-muted); margin-bottom: .5rem; }
+.stat-card.dark .stat-label { color: #94a3b8; }
+.stat-card .stat-num { font-size: 2.25rem; font-weight: 900; color: var(--text-dark); line-height: 1; }
+.stat-card.dark .stat-num { color: #fff; }
+.stat-card .stat-sub { font-size: .78rem; color: var(--text-muted); margin-top: .35rem; }
+.stat-card.dark .stat-sub { color: #64a0a0; }
 
-    /* ── Stat cards ── */
-    .stat-card {
-      background: #fff;
-      border-radius: 12px;
-      padding: 1.5rem;
-      box-shadow: 0 1px 4px rgba(0,0,0,0.07);
-      border-left: 4px solid var(--pp-primary);
-    }
-    .stat-card .stat-num { font-size: 2rem; font-weight: 800; color: #0f172a; }
-    .stat-card .stat-label { color: #64748b; font-size: 0.85rem; margin-top: 2px; }
+/* ── SECTION CARDS ── */
+.section-card { background: #fff; border-radius: 12px; box-shadow: 0 1px 4px rgba(0,0,0,.06); margin-bottom: 1.25rem; overflow: hidden; }
+.section-card-header { display: flex; align-items: center; justify-content: space-between; padding: 1.1rem 1.5rem; border-bottom: 1px solid var(--border); }
+.section-card-header h3 { font-size: 1rem; font-weight: 700; color: var(--text-dark); }
+.count-badge { background: var(--bg); border: 1px solid var(--border); color: var(--text-muted); font-size: .75rem; font-weight: 700; padding: 2px 9px; border-radius: 20px; }
+.count-badge.teal { background: #e0f5f5; color: var(--accent); border-color: #b0e0e0; }
+.section-card-body { padding: 1.25rem 1.5rem; }
 
-    /* ── Tables ── */
-    .pp-table { background: #fff; border-radius: 12px; box-shadow: 0 1px 4px rgba(0,0,0,0.07); overflow: hidden; }
-    .pp-table-head { background: #f8fafc; padding: 1rem 1.25rem; border-bottom: 1px solid #e2e8f0; font-weight: 600; color: #374151; font-size: 0.9rem; }
-    .pp-table table { margin: 0; }
-    .pp-table th { font-size: 0.78rem; text-transform: uppercase; letter-spacing: .5px; color: #64748b; border-top: none; }
+/* ── SEARCH BAR ── */
+.search-bar { background: #fff; border-radius: 12px; box-shadow: 0 1px 4px rgba(0,0,0,.06); padding: 1rem 1.5rem; margin-bottom: 1.25rem; display: flex; gap: .75rem; align-items: center; }
+.search-bar input { flex: 1; border: 1.5px solid var(--border); border-radius: 8px; padding: .55rem .9rem; font-size: .875rem; outline: none; }
+.search-bar input:focus { border-color: var(--accent); }
+.search-bar select { border: 1.5px solid var(--border); border-radius: 8px; padding: .55rem .75rem; font-size: .875rem; outline: none; }
+.btn-search { background: var(--text-dark); color: #fff; border: none; border-radius: 8px; padding: .55rem 1.25rem; font-size: .875rem; font-weight: 600; cursor: pointer; }
+.btn-search:hover { background: #1a3d3d; }
 
-    /* ── Status badges ── */
-    .status-applied    { background:#dbeafe; color:#1d4ed8; }
-    .status-shortlisted{ background:#fef9c3; color:#854d0e; }
-    .status-selected   { background:#dcfce7; color:#166534; }
-    .status-rejected   { background:#fee2e2; color:#991b1b; }
-    .status-pending    { background:#f3f4f6; color:#4b5563; }
-    .status-approved   { background:#dcfce7; color:#166534; }
-    .status-closed     { background:#e5e7eb; color:#374151; }
+/* ── TABLES ── */
+.pp-table { width: 100%; border-collapse: collapse; }
+.pp-table th { font-size: .7rem; font-weight: 700; letter-spacing: .6px; text-transform: uppercase; color: var(--text-muted); padding: .6rem 1rem; border-bottom: 1px solid var(--border); text-align: left; }
+.pp-table td { padding: .75rem 1rem; border-bottom: 1px solid var(--border); font-size: .875rem; color: #374151; vertical-align: middle; }
+.pp-table tr:last-child td { border-bottom: none; }
+.pp-table tr:hover td { background: #f9fafb; }
+.fw7 { font-weight: 700; color: var(--text-dark) !important; }
 
-    .badge-status { font-size:.75rem; padding:3px 9px; border-radius:20px; font-weight:600; }
+/* ── STATUS BADGES ── */
+.sb { display: inline-block; font-size: .7rem; font-weight: 700; padding: 3px 10px; border-radius: 20px; }
+.sb-applied     { background: #dbeafe; color: #1d4ed8; }
+.sb-shortlisted { background: #fef9c3; color: #854d0e; }
+.sb-selected    { background: #dcfce7; color: #166534; }
+.sb-rejected    { background: #fee2e2; color: #991b1b; }
+.sb-pending     { background: #f3f4f6; color: #4b5563; }
+.sb-approved    { background: #dcfce7; color: #166534; }
+.sb-closed      { background: #e5e7eb; color: #374151; }
 
-    /* ── Drive cards ── */
-    .drive-card {
-      background: #fff;
-      border-radius: 12px;
-      padding: 1.25rem;
-      box-shadow: 0 1px 4px rgba(0,0,0,0.07);
-      border: 1px solid #e2e8f0;
-      transition: box-shadow .2s, transform .2s;
-    }
-    .drive-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.12); transform: translateY(-2px); }
-    .drive-card .company-tag { font-size:.78rem; color:#0369a1; font-weight:600; }
-    .drive-card .job-title   { font-size:1.05rem; font-weight:700; color:#0f172a; margin:4px 0; }
-    .drive-card .meta        { font-size:.8rem; color:#64748b; }
+/* ── BUTTONS ── */
+.btn-pp { border: none; border-radius: 7px; padding: .38rem .85rem; font-size: .8rem; font-weight: 600; cursor: pointer; transition: all .15s; }
+.btn-approve { background: #dcfce7; color: #166534; }
+.btn-approve:hover { background: #bbf7d0; }
+.btn-reject  { background: #fee2e2; color: #991b1b; }
+.btn-reject:hover  { background: #fecaca; }
+.btn-danger  { background: #fee2e2; color: #991b1b; }
+.btn-danger:hover  { background: #fecaca; }
+.btn-success { background: #dcfce7; color: #166534; }
+.btn-success:hover { background: #bbf7d0; }
+.btn-primary-pp { background: var(--text-dark); color: #fff; }
+.btn-primary-pp:hover { background: #1a3d3d; }
+.btn-outline { background: #fff; border: 1.5px solid var(--border); color: var(--text-dark); }
+.btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+.btn-teal { background: var(--accent); color: #fff; }
+.btn-teal:hover { background: #3aa0a0; }
 
-    /* ── Alerts ── */
-    .pp-alert {
-      padding: .75rem 1rem;
-      border-radius: 8px;
-      font-size: .875rem;
-      margin-bottom: 1rem;
-    }
-    .pp-alert.success { background:#dcfce7; color:#166534; border:1px solid #bbf7d0; }
-    .pp-alert.error   { background:#fee2e2; color:#991b1b; border:1px solid #fecaca; }
-    .pp-alert.info    { background:#dbeafe; color:#1e40af; border:1px solid #bfdbfe; }
-    .pp-alert.warning { background:#fef9c3; color:#854d0e; border:1px solid #fde68a; }
+/* ── ALERTS ── */
+.pp-alert { padding: .7rem 1rem; border-radius: 8px; font-size: .85rem; margin-bottom: 1rem; }
+.pp-alert.success { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
+.pp-alert.error   { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+.pp-alert.info    { background: #e0f5f5; color: #0d6b6b; border: 1px solid #b0e0e0; }
 
-    /* ── Section headers ── */
-    .section-header { font-size:1.3rem; font-weight:700; color:#0f172a; margin-bottom:1.25rem; display:flex; align-items:center; gap:.5rem; }
-    .section-header i { color:var(--pp-primary); }
+/* ── DRIVE CARDS ── */
+.drive-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(300px,1fr)); gap: 1rem; }
+.drive-card { background: #fff; border-radius: 12px; box-shadow: 0 1px 4px rgba(0,0,0,.06); padding: 1.25rem; border: 1.5px solid var(--border); transition: all .2s; }
+.drive-card:hover { border-color: var(--accent); box-shadow: 0 4px 16px rgba(0,0,0,.1); }
+.drive-card .co-name { font-size: .75rem; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: .4px; }
+.drive-card .job-title { font-size: 1rem; font-weight: 800; color: var(--text-dark); margin: .3rem 0; }
+.drive-card .meta { font-size: .78rem; color: var(--text-muted); margin-bottom: .2rem; }
+.closing-soon { background: #fee2e2; color: #991b1b; font-size: .65rem; font-weight: 700; padding: 2px 7px; border-radius: 10px; margin-left: .4rem; }
 
-    /* ── Loading spinner ── */
-    .pp-loading { display:flex; justify-content:center; align-items:center; padding:3rem; }
+/* ── FORM STYLES ── */
+.form-card { background: #fff; border-radius: 12px; box-shadow: 0 1px 4px rgba(0,0,0,.06); padding: 1.75rem; max-width: 720px; }
+.form-row { display: grid; gap: 1rem; margin-bottom: 1rem; }
+.form-row.cols-2 { grid-template-columns: 1fr 1fr; }
+.form-row.cols-3 { grid-template-columns: 1fr 1fr 1fr; }
+.form-row.cols-1 { grid-template-columns: 1fr; }
+.form-group label { display: block; font-size: .78rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: .5px; margin-bottom: .35rem; }
+.form-group input, .form-group select, .form-group textarea {
+  width: 100%; border: 1.5px solid var(--border); border-radius: 8px;
+  padding: .6rem .85rem; font-size: .875rem; outline: none; transition: border-color .15s;
+  background: #fff;
+}
+.form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+  border-color: var(--accent); box-shadow: 0 0 0 3px rgba(77,184,184,.12);
+}
+.form-group textarea { resize: vertical; min-height: 80px; }
 
-    [v-cloak] { display: none; }
-  </style>
+/* ── PROFILE ── */
+.avatar { width: 60px; height: 60px; border-radius: 50%; background: linear-gradient(135deg, var(--sidebar), var(--accent)); display: flex; align-items: center; justify-content: center; font-size: 1.5rem; color: #fff; font-weight: 800; }
+
+/* ── EMPTY STATE ── */
+.empty { text-align: center; padding: 2.5rem 1rem; color: var(--text-muted); }
+.empty i { font-size: 2rem; display: block; margin-bottom: .5rem; opacity: .4; }
+
+/* ── LOADING ── */
+.loading { display: flex; justify-content: center; padding: 2.5rem; }
+
+/* ── CHARTS ── */
+.chart-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.25rem; }
+.chart-card { background: #fff; border-radius: 12px; box-shadow: 0 1px 4px rgba(0,0,0,.06); padding: 1.25rem; }
+.chart-card h4 { font-size: .85rem; font-weight: 700; color: var(--text-dark); margin-bottom: 1rem; }
+
+@media(max-width:768px) {
+  .login-left { display: none; }
+  .sidebar { transform: translateX(-100%); }
+  .main-content { margin-left: 0; padding: 1rem; }
+  .chart-grid { grid-template-columns: 1fr; }
+  .form-row.cols-2, .form-row.cols-3 { grid-template-columns: 1fr; }
+}
+</style>
 </head>
-
 <body>
 <div id="app" v-cloak>
 
-  <!-- ════════════════════════════════════════════════════════ LOGIN ══ -->
-  <div v-if="page === 'login'" class="auth-wrapper">
-    <div class="auth-card">
-      <div class="auth-logo">🎓 PlacePro</div>
-      <div class="auth-sub">GNITS Placement Portal</div>
-      <hr class="my-3"/>
-
-      <div v-if="alert.msg" :class="'pp-alert ' + alert.type">
-        <i :class="alert.type==='error' ? 'bi bi-exclamation-circle' : 'bi bi-info-circle'"></i>
-        {{ alert.msg }}
-      </div>
-
-      <form @submit.prevent="doLogin">
-        <div class="mb-3">
-          <label class="form-label fw-semibold">Username</label>
-          <input v-model="loginForm.username" type="text" class="form-control" placeholder="Enter username" required autofocus />
+<!-- ══════════════════════════════════════════════ LOGIN ══ -->
+<div v-if="page==='login'" class="login-wrap">
+  <div class="login-left">
+    <h1>Placement Portal</h1>
+    <div class="role-card">
+      <div class="dot"></div>
+      <div><div class="role-name">Admin</div><div class="role-desc">Manage companies, drives &amp; students</div></div>
+    </div>
+    <div class="role-card">
+      <div class="dot"></div>
+      <div><div class="role-name">Company</div><div class="role-desc">Post drives &amp; recruit students</div></div>
+    </div>
+    <div class="role-card">
+      <div class="dot"></div>
+      <div><div class="role-name">Student</div><div class="role-desc">Browse &amp; apply for placements</div></div>
+    </div>
+  </div>
+  <div class="login-right">
+    <div class="login-card">
+      <h2>Welcome back</h2>
+      <div class="sub">Sign in to your account</div>
+      <div v-if="alert.msg" :class="'pp-alert '+alert.type" style="margin-bottom:1rem">{{alert.msg}}</div>
+      <form @submit.prevent="doLogin" novalidate>
+        <div style="margin-bottom:1rem">
+          <label class="pp-label">Username</label>
+          <input v-model="lf.username" class="pp-input" placeholder="Enter your username" required autofocus/>
         </div>
-        <div class="mb-3">
-          <label class="form-label fw-semibold">Password</label>
-          <div class="input-group">
-            <input v-model="loginForm.password" :type="showPwd ? 'text' : 'password'" class="form-control" placeholder="Enter password" required />
-            <button type="button" class="btn btn-outline-secondary" @click="showPwd=!showPwd">
-              <i :class="showPwd ? 'bi bi-eye-slash' : 'bi bi-eye'"></i>
-            </button>
-          </div>
+        <div style="margin-bottom:1.25rem">
+          <label class="pp-label">Password</label>
+          <input v-model="lf.password" type="password" class="pp-input" placeholder="Enter your password" required/>
         </div>
-        <button type="submit" class="btn btn-primary w-100 fw-semibold" :disabled="loading">
-          <span v-if="loading" class="spinner-border spinner-border-sm me-1"></span>
-          {{ loading ? 'Signing in…' : 'Sign In' }}
+        <button type="submit" class="btn-signin" :disabled="loading">
+          <span v-if="loading">Signing in…</span>
+          <span v-else>Sign In</span>
         </button>
       </form>
-
-      <hr class="my-3"/>
-      <div class="text-center text-muted" style="font-size:.85rem">
-        New here?
-        <a href="#" @click.prevent="goto('register-student')" class="text-decoration-none">Register as Student</a>
-        &nbsp;·&nbsp;
-        <a href="#" @click.prevent="goto('register-company')" class="text-decoration-none">Register as Company</a>
+      <div style="text-align:center;margin-top:1rem;font-size:.82rem;color:var(--text-muted)">Don't have an account?</div>
+      <div class="reg-links">
+        <button class="btn-reg" @click="go('reg-student')">Register as Student</button>
+        <button class="btn-reg" @click="go('reg-company')">Register as Company</button>
       </div>
     </div>
   </div>
+</div>
 
-  <!-- ═══════════════════════════════════════════ REGISTER STUDENT ══ -->
-  <div v-else-if="page === 'register-student'" class="auth-wrapper">
-    <div class="auth-card" style="max-width:500px">
-      <div class="auth-logo">🎓 PlacePro</div>
-      <div class="auth-sub">Student Registration</div>
-      <hr class="my-3"/>
-
-      <div v-if="alert.msg" :class="'pp-alert ' + alert.type">{{ alert.msg }}</div>
-
-      <form @submit.prevent="doRegisterStudent" novalidate>
-        <div class="row g-2">
-          <div class="col-6">
-            <label class="form-label fw-semibold">Full Name *</label>
-            <input v-model="sForm.name" class="form-control" required placeholder="Your name"/>
-          </div>
-          <div class="col-6">
-            <label class="form-label fw-semibold">Username *</label>
-            <input v-model="sForm.username" class="form-control" required placeholder="Login username"/>
-          </div>
-          <div class="col-6">
-            <label class="form-label fw-semibold">Email *</label>
-            <input v-model="sForm.email" type="email" class="form-control" required placeholder="college email"/>
-          </div>
-          <div class="col-6">
-            <label class="form-label fw-semibold">Phone *</label>
-            <input v-model="sForm.phone" class="form-control" required placeholder="10-digit number" pattern="[0-9]{10}"/>
-          </div>
-          <div class="col-6">
-            <label class="form-label fw-semibold">Department *</label>
-            <select v-model="sForm.department" class="form-select" required>
-              <option value="">Select dept.</option>
-              <option>CSE</option><option>IT</option><option>ECE</option>
-              <option>EEE</option><option>MECH</option><option>CIVIL</option>
-            </select>
-          </div>
-          <div class="col-6">
-            <label class="form-label fw-semibold">CGPA *</label>
-            <input v-model="sForm.cgpa" type="number" step="0.01" min="0" max="10" class="form-control" required placeholder="e.g. 8.5"/>
-          </div>
-          <div class="col-12">
-            <label class="form-label fw-semibold">Password *</label>
-            <input v-model="sForm.password" type="password" class="form-control" required placeholder="Min 6 characters" minlength="6"/>
-          </div>
-        </div>
-
-        <button type="submit" class="btn btn-success w-100 fw-semibold mt-3" :disabled="loading">
-          <span v-if="loading" class="spinner-border spinner-border-sm me-1"></span>
-          {{ loading ? 'Registering…' : 'Create Student Account' }}
-        </button>
-      </form>
-
-      <div class="text-center mt-3" style="font-size:.85rem">
-        <a href="#" @click.prevent="goto('login')" class="text-decoration-none">← Back to Login</a>
+<!-- ═══════════════════════════════════ REGISTER STUDENT ══ -->
+<div v-else-if="page==='reg-student'" class="auth-wrap">
+  <div class="auth-card">
+    <h2>Student Registration</h2>
+    <div class="sub">Create your student account</div>
+    <div v-if="alert.msg" :class="'pp-alert '+alert.type">{{alert.msg}}</div>
+    <form @submit.prevent="doRegStudent" novalidate>
+      <div class="form-row cols-2">
+        <div class="form-group"><label>Full Name *</label><input v-model="sf.name" required placeholder="Your full name"/></div>
+        <div class="form-group"><label>Username *</label><input v-model="sf.username" required placeholder="Login username"/></div>
       </div>
+      <div class="form-row cols-2">
+        <div class="form-group"><label>Email *</label><input v-model="sf.email" type="email" required placeholder="your@email.com"/></div>
+        <div class="form-group"><label>Phone *</label><input v-model="sf.phone" required placeholder="10-digit number" pattern="[0-9]{10}" maxlength="10"/></div>
+      </div>
+      <div class="form-row cols-3">
+        <div class="form-group"><label>Department *</label>
+          <select v-model="sf.department" required>
+            <option value="">Select</option>
+            <option>CSE</option><option>IT</option><option>ECE</option>
+            <option>EEE</option><option>MECH</option><option>CIVIL</option>
+          </select>
+        </div>
+        <div class="form-group"><label>CGPA *</label><input v-model="sf.cgpa" type="number" step="0.01" min="0" max="10" required placeholder="e.g. 8.5"/></div>
+        <div class="form-group"><label>Batch Year *</label><input v-model="sf.batch_year" type="number" min="2020" max="2030" required placeholder="2025"/></div>
+      </div>
+      <div class="form-row cols-1">
+        <div class="form-group"><label>Password *</label><input v-model="sf.password" type="password" required placeholder="Min 6 characters" minlength="6"/></div>
+      </div>
+      <div style="display:flex;gap:.75rem;margin-top:.5rem">
+        <button type="submit" class="btn-pp btn-primary-pp" :disabled="loading" style="padding:.6rem 1.5rem">
+          {{loading?'Creating…':'Create Account'}}
+        </button>
+        <button type="button" class="btn-pp btn-outline" @click="go('login')" style="padding:.6rem 1.5rem">← Back to Login</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════ REGISTER COMPANY ══ -->
+<div v-else-if="page==='reg-company'" class="auth-wrap">
+  <div class="auth-card">
+    <h2>Company Registration</h2>
+    <div class="sub">Submit your company for admin approval</div>
+    <div v-if="alert.msg" :class="'pp-alert '+alert.type">{{alert.msg}}</div>
+    <form @submit.prevent="doRegCompany" novalidate>
+      <div class="form-row cols-2">
+        <div class="form-group"><label>Company Name *</label><input v-model="cf.name" required placeholder="e.g. Infosys Ltd."/></div>
+        <div class="form-group"><label>Username *</label><input v-model="cf.username" required placeholder="Login username"/></div>
+      </div>
+      <div class="form-row cols-2">
+        <div class="form-group"><label>HR Contact Email *</label><input v-model="cf.hr_contact" type="email" required placeholder="hr@company.com"/></div>
+        <div class="form-group"><label>Company Website *</label><input v-model="cf.website" type="text" required placeholder="https://company.com"/></div>
+      </div>
+      <div class="form-row cols-1">
+        <div class="form-group"><label>Company Description</label><textarea v-model="cf.description" placeholder="Brief about your company"></textarea></div>
+      </div>
+      <div class="form-row cols-1">
+        <div class="form-group"><label>Password *</label><input v-model="cf.password" type="password" required placeholder="Min 6 characters" minlength="6"/></div>
+      </div>
+      <div style="display:flex;gap:.75rem;margin-top:.5rem">
+        <button type="submit" class="btn-pp btn-primary-pp" :disabled="loading" style="padding:.6rem 1.5rem">
+          {{loading?'Submitting…':'Submit for Approval'}}
+        </button>
+        <button type="button" class="btn-pp btn-outline" @click="go('login')" style="padding:.6rem 1.5rem">← Back to Login</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════ MAIN SHELL ══ -->
+<div v-else class="app-wrap">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-name">Placement Portal</div>
+      <div class="brand-sub">{{user.role==='admin'?'Admin Panel':user.role==='company'?'Company Panel':'Student Panel'}}</div>
     </div>
+
+    <template v-if="user.role==='admin'">
+      <div class="sidebar-section">Main</div>
+      <button class="sidebar-link" :class="{active:page==='admin-dash'}" @click="go('admin-dash')">
+        <i class="bi bi-house"></i> Dashboard
+      </button>
+      <div class="sidebar-section">Manage</div>
+      <button class="sidebar-link" :class="{active:page==='admin-cos'}" @click="go('admin-cos')">
+        <i class="bi bi-check-circle"></i> Company Approvals
+      </button>
+      <button class="sidebar-link" :class="{active:page==='admin-drives'}" @click="go('admin-drives')">
+        <i class="bi bi-file-earmark-text"></i> Drive Approvals
+      </button>
+      <button class="sidebar-link" :class="{active:page==='admin-stus'}" @click="go('admin-stus')">
+        <i class="bi bi-person"></i> Students
+      </button>
+      <button class="sidebar-link" :class="{active:page==='admin-all-cos'}" @click="go('admin-all-cos')">
+        <i class="bi bi-building"></i> Companies
+      </button>
+      <button class="sidebar-link" :class="{active:page==='admin-apps'}" @click="go('admin-apps')">
+        <i class="bi bi-grid"></i> Applications
+      </button>
+    </template>
+
+    <template v-if="user.role==='company'">
+      <div class="sidebar-section">Main</div>
+      <button class="sidebar-link" :class="{active:page==='co-dash'}" @click="go('co-dash')">
+        <i class="bi bi-house"></i> Dashboard
+      </button>
+      <div class="sidebar-section">Drives</div>
+      <button class="sidebar-link" :class="{active:page==='co-new-drive'}" @click="go('co-new-drive')">
+        <i class="bi bi-plus-circle"></i> Post New Drive
+      </button>
+    </template>
+
+    <template v-if="user.role==='student'">
+      <div class="sidebar-section">Main</div>
+      <button class="sidebar-link" :class="{active:page==='stu-dash'}" @click="go('stu-dash')">
+        <i class="bi bi-house"></i> Dashboard
+      </button>
+      <div class="sidebar-section">Placement</div>
+      <button class="sidebar-link" :class="{active:page==='stu-apps'}" @click="go('stu-apps')">
+        <i class="bi bi-card-list"></i> My Applications
+      </button>
+      <button class="sidebar-link" :class="{active:page==='stu-profile'}" @click="go('stu-profile')">
+        <i class="bi bi-person-circle"></i> My Profile
+      </button>
+    </template>
+
+    <div class="sidebar-bottom">
+      <div class="sidebar-user">
+        Signed in as<span>{{user.username}}</span>
+      </div>
+      <button class="btn-logout" @click="doLogout">
+        <i class="bi bi-box-arrow-left"></i> Log out
+      </button>
+    </div>
+  </aside>
+
+  <!-- Flash message -->
+  <div v-if="flash.msg" :class="'pp-alert '+flash.type" style="position:fixed;top:1rem;right:1rem;z-index:999;min-width:280px;box-shadow:0 4px 12px rgba(0,0,0,.15)">
+    {{flash.msg}}
   </div>
 
-  <!-- ═══════════════════════════════════════════ REGISTER COMPANY ══ -->
-  <div v-else-if="page === 'register-company'" class="auth-wrapper">
-    <div class="auth-card">
-      <div class="auth-logo">🎓 PlacePro</div>
-      <div class="auth-sub">Company Registration</div>
-      <hr class="my-3"/>
+  <!-- Main content -->
+  <main class="main-content">
 
-      <div v-if="alert.msg" :class="'pp-alert ' + alert.type">{{ alert.msg }}</div>
+    <!-- ══════════════════════════════ ADMIN DASHBOARD ══ -->
+    <div v-if="page==='admin-dash'">
+      <div class="page-title">Dashboard</div>
+      <div class="page-sub">Welcome back, Admin — here's what's happening today.</div>
 
-      <form @submit.prevent="doRegisterCompany" novalidate>
-        <div class="mb-3">
-          <label class="form-label fw-semibold">Company Name *</label>
-          <input v-model="cForm.name" class="form-control" required placeholder="e.g. Infosys Ltd."/>
+      <div class="stat-grid">
+        <div class="stat-card dark">
+          <div class="stat-label">Total Students</div>
+          <div class="stat-num">{{stats.students??'—'}}</div>
+          <div class="stat-sub">Registered</div>
         </div>
-        <div class="mb-3">
-          <label class="form-label fw-semibold">Username *</label>
-          <input v-model="cForm.username" class="form-control" required placeholder="Login username"/>
+        <div class="stat-card">
+          <div class="stat-label">Companies</div>
+          <div class="stat-num">{{stats.companies??'—'}}</div>
+          <div class="stat-sub">Registered</div>
         </div>
-        <div class="mb-3">
-          <label class="form-label fw-semibold">HR Contact Email *</label>
-          <input v-model="cForm.hr_contact" type="email" class="form-control" required placeholder="hr@company.com"/>
+        <div class="stat-card">
+          <div class="stat-label">Placement Drives</div>
+          <div class="stat-num">{{stats.drives??'—'}}</div>
+          <div class="stat-sub">Total posted</div>
         </div>
-        <div class="mb-3">
-          <label class="form-label fw-semibold">Company Website *</label>
-          <input v-model="cForm.website" type="url" class="form-control" required placeholder="https://company.com"/>
+        <div class="stat-card">
+          <div class="stat-label">Applications</div>
+          <div class="stat-num">{{stats.applications??'—'}}</div>
+          <div class="stat-sub">Submitted</div>
         </div>
-        <div class="mb-3">
-          <label class="form-label fw-semibold">Password *</label>
-          <input v-model="cForm.password" type="password" class="form-control" required placeholder="Min 6 characters" minlength="6"/>
-        </div>
-
-        <button type="submit" class="btn btn-primary w-100 fw-semibold" :disabled="loading">
-          <span v-if="loading" class="spinner-border spinner-border-sm me-1"></span>
-          {{ loading ? 'Submitting…' : 'Submit for Admin Approval' }}
-        </button>
-      </form>
-
-      <div class="text-center mt-3" style="font-size:.85rem">
-        <a href="#" @click.prevent="goto('login')" class="text-decoration-none">← Back to Login</a>
-      </div>
-    </div>
-  </div>
-
-  <!-- ════════════════════════════════════════════ MAIN APP SHELL ══ -->
-  <div v-else>
-
-    <!-- Navbar -->
-    <nav class="pp-navbar">
-      <a href="#" class="brand" @click.prevent="goDashboard()">🎓 PlacePro</a>
-
-      <div class="nav-links" v-if="user.role === 'admin'">
-        <a href="#" :class="{active: page==='admin-dashboard'}"  @click.prevent="goto('admin-dashboard')"><i class="bi bi-speedometer2"></i> Dashboard</a>
-        <a href="#" :class="{active: page==='admin-companies'}"  @click.prevent="goto('admin-companies')"><i class="bi bi-buildings"></i> Companies</a>
-        <a href="#" :class="{active: page==='admin-students'}"   @click.prevent="goto('admin-students')"><i class="bi bi-people"></i> Students</a>
-        <a href="#" :class="{active: page==='admin-drives'}"     @click.prevent="goto('admin-drives')"><i class="bi bi-briefcase"></i> Drives</a>
-        <a href="#" :class="{active: page==='admin-applications'}" @click.prevent="goto('admin-applications')"><i class="bi bi-file-earmark-check"></i> Applications</a>
       </div>
 
-      <div class="nav-links" v-if="user.role === 'company'">
-        <a href="#" :class="{active: page==='company-dashboard'}"    @click.prevent="goto('company-dashboard')"><i class="bi bi-speedometer2"></i> Dashboard</a>
-        <a href="#" :class="{active: page==='company-create-drive'}" @click.prevent="goto('company-create-drive')"><i class="bi bi-plus-circle"></i> New Drive</a>
-      </div>
-
-      <div class="nav-links" v-if="user.role === 'student'">
-        <a href="#" :class="{active: page==='student-dashboard'}"    @click.prevent="goto('student-dashboard')"><i class="bi bi-speedometer2"></i> Dashboard</a>
-        <a href="#" :class="{active: page==='student-applications'}" @click.prevent="goto('student-applications')"><i class="bi bi-card-list"></i> My Applications</a>
-        <a href="#" :class="{active: page==='student-profile'}"      @click.prevent="goto('student-profile')"><i class="bi bi-person-circle"></i> Profile</a>
-      </div>
-
-      <div class="d-flex align-items-center gap-2">
-        <div class="user-pill">
-          <span :class="'role-badge ' + user.role">{{ user.role }}</span>
-          {{ user.username }}
+      <!-- Charts -->
+      <div class="chart-grid">
+        <div class="chart-card">
+          <h4>Applications Overview</h4>
+          <canvas id="statusChart" height="160"></canvas>
         </div>
-        <button class="btn btn-sm btn-outline-danger" @click="doLogout">
-          <i class="bi bi-box-arrow-right"></i>
-        </button>
-      </div>
-    </nav>
-
-    <!-- ── Global alert bar ── -->
-    <div v-if="alert.msg" :class="'pp-alert ' + alert.type" style="border-radius:0;margin:0">
-      <div class="pp-main py-0">{{ alert.msg }}</div>
-    </div>
-
-    <div class="pp-main">
-
-      <!-- ════════════════════════════════════ ADMIN DASHBOARD ══ -->
-      <div v-if="page === 'admin-dashboard'">
-        <div class="section-header"><i class="bi bi-speedometer2"></i> Admin Dashboard</div>
-
-        <!-- Stats row -->
-        <div class="row g-3 mb-4">
-          <div class="col-6 col-md-3">
-            <div class="stat-card" style="border-color:#0369a1">
-              <div class="stat-num text-primary">{{ stats.students ?? '—' }}</div>
-              <div class="stat-label"><i class="bi bi-people me-1"></i>Students</div>
-            </div>
-          </div>
-          <div class="col-6 col-md-3">
-            <div class="stat-card" style="border-color:#7c3aed">
-              <div class="stat-num" style="color:#7c3aed">{{ stats.companies ?? '—' }}</div>
-              <div class="stat-label"><i class="bi bi-buildings me-1"></i>Companies</div>
-            </div>
-          </div>
-          <div class="col-6 col-md-3">
-            <div class="stat-card" style="border-color:#059669">
-              <div class="stat-num" style="color:#059669">{{ stats.drives ?? '—' }}</div>
-              <div class="stat-label"><i class="bi bi-briefcase me-1"></i>Drives</div>
-            </div>
-          </div>
-          <div class="col-6 col-md-3">
-            <div class="stat-card" style="border-color:#d97706">
-              <div class="stat-num" style="color:#d97706">{{ stats.applications ?? '—' }}</div>
-              <div class="stat-label"><i class="bi bi-file-earmark-check me-1"></i>Applications</div>
-            </div>
-          </div>
+        <div class="chart-card">
+          <h4>Drive Status</h4>
+          <canvas id="driveChart" height="160"></canvas>
         </div>
+      </div>
 
-        <!-- Pending Companies -->
-        <div class="pp-table mb-4">
-          <div class="pp-table-head d-flex align-items-center justify-content-between">
-            <span><i class="bi bi-hourglass-split text-warning me-1"></i>Pending Company Approvals</span>
-            <span class="badge bg-warning text-dark">{{ pendingCompanies.length }}</span>
-          </div>
-          <div v-if="pendingCompanies.length === 0" class="text-center text-muted py-4">
-            <i class="bi bi-check-circle text-success fs-3"></i><br>No pending companies
-          </div>
-          <table v-else class="table table-hover mb-0">
+      <!-- Search -->
+      <div class="search-bar">
+        <input v-model="searchQ" placeholder="Search by name or email..." @keyup.enter="doSearch"/>
+        <select v-model="searchType">
+          <option value="students">Students</option>
+          <option value="companies">Companies</option>
+        </select>
+        <button class="btn-search" @click="doSearch">Search</button>
+      </div>
+
+      <!-- Search results -->
+      <div v-if="searchResults.length" class="section-card" style="margin-bottom:1.25rem">
+        <div class="section-card-header">
+          <h3>Search Results</h3>
+          <span class="count-badge teal">{{searchResults.length}}</span>
+        </div>
+        <div class="section-card-body" style="padding:0">
+          <table class="pp-table">
             <thead><tr>
-              <th>Company</th><th>HR Contact</th><th>Website</th><th>Username</th><th>Actions</th>
+              <th>Name</th><th>Department / HR</th><th>Status</th>
             </tr></thead>
             <tbody>
-              <tr v-for="c in pendingCompanies" :key="c.id">
-                <td class="fw-semibold">{{ c.name }}</td>
-                <td>{{ c.hr_contact }}</td>
-                <td><a :href="c.website" target="_blank" class="text-decoration-none">{{ c.website }}</a></td>
-                <td><code>{{ c.username }}</code></td>
+              <tr v-for="r in searchResults" :key="r.id">
+                <td class="fw7">{{r.name}}</td>
+                <td>{{r.department||r.hr_contact}}</td>
                 <td>
-                  <button class="btn btn-sm btn-success me-1" @click="companyAction(c.id, 'approve')">
-                    <i class="bi bi-check-lg"></i> Approve
-                  </button>
-                  <button class="btn btn-sm btn-danger" @click="companyAction(c.id, 'reject')">
-                    <i class="bi bi-x-lg"></i> Reject
-                  </button>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-
-        <!-- Pending Drives -->
-        <div class="pp-table">
-          <div class="pp-table-head d-flex align-items-center justify-content-between">
-            <span><i class="bi bi-briefcase text-primary me-1"></i>Pending Drive Approvals</span>
-            <span class="badge bg-primary">{{ pendingDrives.length }}</span>
-          </div>
-          <div v-if="pendingDrives.length === 0" class="text-center text-muted py-4">
-            <i class="bi bi-check-circle text-success fs-3"></i><br>No pending drives
-          </div>
-          <table v-else class="table table-hover mb-0">
-            <thead><tr>
-              <th>Drive</th><th>Company</th><th>Job Title</th><th>Deadline</th><th>Actions</th>
-            </tr></thead>
-            <tbody>
-              <tr v-for="d in pendingDrives" :key="d.id">
-                <td class="fw-semibold">{{ d.drive_name }}</td>
-                <td>{{ d.company_name }}</td>
-                <td>{{ d.job_title }}</td>
-                <td>{{ d.deadline }}</td>
-                <td>
-                  <button class="btn btn-sm btn-success me-1" @click="driveAction(d.id, 'approve')">
-                    <i class="bi bi-check-lg"></i> Approve
-                  </button>
-                  <button class="btn btn-sm btn-danger" @click="driveAction(d.id, 'reject')">
-                    <i class="bi bi-x-lg"></i> Reject
-                  </button>
+                  <span v-if="r.is_blacklisted" class="sb sb-rejected">Blacklisted</span>
+                  <span v-else-if="r.approval_status" :class="'sb sb-'+r.approval_status">{{r.approval_status}}</span>
+                  <span v-else class="sb sb-approved">Active</span>
                 </td>
               </tr>
             </tbody>
@@ -439,28 +492,27 @@
         </div>
       </div>
 
-      <!-- ══════════════════════════════════════ ADMIN COMPANIES ══ -->
-      <div v-if="page === 'admin-companies'">
-        <div class="section-header"><i class="bi bi-buildings"></i> All Companies</div>
-        <div class="input-group mb-3" style="max-width:360px">
-          <span class="input-group-text"><i class="bi bi-search"></i></span>
-          <input v-model="searchQ" @input="searchAdminCompanies" class="form-control" placeholder="Search by company name…"/>
+      <!-- Pending Companies -->
+      <div class="section-card">
+        <div class="section-card-header">
+          <h3>Pending Company Approvals</h3>
+          <span class="count-badge">{{pendCos.length}}</span>
         </div>
-        <div class="pp-table">
-          <table class="table table-hover mb-0">
-            <thead><tr><th>Name</th><th>HR Contact</th><th>Status</th><th>Blacklisted</th><th>Actions</th></tr></thead>
+        <div class="section-card-body" v-if="!pendCos.length">
+          <div style="color:var(--text-muted);font-size:.875rem">No pending company approvals.</div>
+        </div>
+        <div v-else style="padding:0">
+          <table class="pp-table">
+            <thead><tr><th>Name</th><th>Department</th><th>CGPA</th><th>Status</th><th>Actions</th></tr></thead>
             <tbody>
-              <tr v-for="c in adminCompanies" :key="c.id">
-                <td class="fw-semibold">{{ c.name }}</td>
-                <td>{{ c.hr_contact }}</td>
-                <td><span :class="'badge-status status-' + c.approval_status">{{ c.approval_status }}</span></td>
+              <tr v-for="c in pendCos" :key="c.id">
+                <td class="fw7">{{c.name}}</td>
+                <td>{{c.hr_contact}}</td>
+                <td>{{c.website}}</td>
+                <td><span class="sb sb-pending">Pending</span></td>
                 <td>
-                  <span v-if="c.is_blacklisted" class="badge bg-danger">Blacklisted</span>
-                  <span v-else class="badge bg-success">Active</span>
-                </td>
-                <td>
-                  <button v-if="!c.is_blacklisted" class="btn btn-sm btn-outline-danger me-1" @click="companyAction(c.id,'blacklist')">Blacklist</button>
-                  <button v-else class="btn btn-sm btn-outline-success me-1" @click="companyAction(c.id,'unblacklist')">Restore</button>
+                  <button class="btn-pp btn-approve me-1" @click="coAction(c.id,'approve')">Approve</button>
+                  <button class="btn-pp btn-reject" @click="coAction(c.id,'reject')">Reject</button>
                 </td>
               </tr>
             </tbody>
@@ -468,29 +520,27 @@
         </div>
       </div>
 
-      <!-- ═══════════════════════════════════════ ADMIN STUDENTS ══ -->
-      <div v-if="page === 'admin-students'">
-        <div class="section-header"><i class="bi bi-people"></i> All Students</div>
-        <div class="input-group mb-3" style="max-width:360px">
-          <span class="input-group-text"><i class="bi bi-search"></i></span>
-          <input v-model="searchQ" @input="searchAdminStudents" class="form-control" placeholder="Search by name or email…"/>
+      <!-- Pending Drives -->
+      <div class="section-card">
+        <div class="section-card-header">
+          <h3>Pending Drive Approvals</h3>
+          <span class="count-badge">{{pendDrives.length}}</span>
         </div>
-        <div class="pp-table">
-          <table class="table table-hover mb-0">
-            <thead><tr><th>Name</th><th>Dept</th><th>CGPA</th><th>Email</th><th>Status</th><th>Actions</th></tr></thead>
+        <div class="section-card-body" v-if="!pendDrives.length">
+          <div style="color:var(--text-muted);font-size:.875rem">No pending drive approvals.</div>
+        </div>
+        <div v-else style="padding:0">
+          <table class="pp-table">
+            <thead><tr><th>Drive</th><th>Company</th><th>Job Title</th><th>Deadline</th><th>Actions</th></tr></thead>
             <tbody>
-              <tr v-for="s in adminStudents" :key="s.id">
-                <td class="fw-semibold">{{ s.name }}</td>
-                <td>{{ s.department }}</td>
-                <td>{{ s.cgpa }}</td>
-                <td>{{ s.email }}</td>
+              <tr v-for="d in pendDrives" :key="d.id">
+                <td class="fw7">{{d.drive_name}}</td>
+                <td>{{d.company_name}}</td>
+                <td>{{d.job_title}}</td>
+                <td>{{d.deadline}}</td>
                 <td>
-                  <span v-if="s.is_blacklisted" class="badge bg-danger">Blacklisted</span>
-                  <span v-else class="badge bg-success">Active</span>
-                </td>
-                <td>
-                  <button v-if="!s.is_blacklisted" class="btn btn-sm btn-outline-danger" @click="studentAction(s.id,'blacklist')">Blacklist</button>
-                  <button v-else class="btn btn-sm btn-outline-success" @click="studentAction(s.id,'unblacklist')">Restore</button>
+                  <button class="btn-pp btn-approve me-1" @click="driveAction(d.id,'approve')">Approve</button>
+                  <button class="btn-pp btn-reject" @click="driveAction(d.id,'reject')">Reject</button>
                 </td>
               </tr>
             </tbody>
@@ -498,731 +548,533 @@
         </div>
       </div>
 
-      <!-- ═══════════════════════════════════════════ ADMIN DRIVES ══ -->
-      <div v-if="page === 'admin-drives'">
-        <div class="section-header"><i class="bi bi-briefcase"></i> All Drives</div>
-        <div class="pp-loading" v-if="loading"><div class="spinner-border text-primary"></div></div>
-        <div v-else class="pp-table">
-          <table class="table table-hover mb-0">
+      <!-- Registered Students -->
+      <div class="section-card">
+        <div class="section-card-header">
+          <h3>Registered Students</h3>
+          <span class="count-badge teal">{{stats.students??0}}</span>
+        </div>
+        <div style="padding:0">
+          <table class="pp-table">
+            <thead><tr><th>Name</th><th>Department</th><th>CGPA</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody>
+              <tr v-for="s in adminStus" :key="s.id">
+                <td class="fw7">{{s.name}}</td>
+                <td>{{s.department}}</td>
+                <td>{{s.cgpa}}</td>
+                <td>
+                  <span v-if="s.is_blacklisted" class="sb sb-rejected">Blacklisted</span>
+                  <span v-else class="sb sb-approved">Active</span>
+                </td>
+                <td>
+                  <button v-if="!s.is_blacklisted" class="btn-pp btn-danger" @click="stuAction(s.id,'blacklist')">Blacklist</button>
+                  <button v-else class="btn-pp btn-success" @click="stuAction(s.id,'unblacklist')">Restore</button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════════════════════════ ADMIN COMPANIES ══ -->
+    <div v-if="page==='admin-cos' || page==='admin-all-cos'">
+      <div class="page-title">{{page==='admin-cos'?'Company Approvals':'All Companies'}}</div>
+      <div class="page-sub">{{page==='admin-cos'?'Review and approve company registrations':'Manage all registered companies'}}</div>
+      <div class="section-card">
+        <div style="padding:0">
+          <table class="pp-table">
+            <thead><tr><th>Company</th><th>HR Contact</th><th>Website</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody>
+              <tr v-for="c in adminCos" :key="c.id">
+                <td class="fw7">{{c.name}}</td>
+                <td>{{c.hr_contact}}</td>
+                <td>{{c.website}}</td>
+                <td>
+                  <span v-if="c.is_blacklisted" class="sb sb-rejected">Blacklisted</span>
+                  <span v-else :class="'sb sb-'+c.approval_status">{{c.approval_status}}</span>
+                </td>
+                <td style="display:flex;gap:.4rem;flex-wrap:wrap">
+                  <button v-if="c.approval_status==='pending'" class="btn-pp btn-approve" @click="coAction(c.id,'approve')">Approve</button>
+                  <button v-if="c.approval_status==='pending'" class="btn-pp btn-reject" @click="coAction(c.id,'reject')">Reject</button>
+                  <button v-if="!c.is_blacklisted && c.approval_status==='approved'" class="btn-pp btn-danger" @click="coAction(c.id,'blacklist')">Blacklist</button>
+                  <button v-if="c.is_blacklisted" class="btn-pp btn-success" @click="coAction(c.id,'unblacklist')">Restore</button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═════════════════════════════════ ADMIN STUDENTS ══ -->
+    <div v-if="page==='admin-stus'">
+      <div class="page-title">Students</div>
+      <div class="page-sub">All registered students</div>
+      <div class="search-bar" style="margin-bottom:1rem">
+        <input v-model="searchQ" placeholder="Search by name, email, department..." @keyup.enter="searchStus"/>
+        <button class="btn-search" @click="searchStus">Search</button>
+      </div>
+      <div class="section-card">
+        <div style="padding:0">
+          <table class="pp-table">
+            <thead><tr><th>Name</th><th>Dept</th><th>CGPA</th><th>Batch</th><th>Email</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody>
+              <tr v-for="s in adminStus" :key="s.id">
+                <td class="fw7">{{s.name}}</td>
+                <td>{{s.department}}</td>
+                <td>{{s.cgpa}}</td>
+                <td>{{s.batch_year}}</td>
+                <td>{{s.email}}</td>
+                <td>
+                  <span v-if="s.is_blacklisted" class="sb sb-rejected">Blacklisted</span>
+                  <span v-else class="sb sb-approved">Active</span>
+                </td>
+                <td>
+                  <button v-if="!s.is_blacklisted" class="btn-pp btn-danger" @click="stuAction(s.id,'blacklist')">Blacklist</button>
+                  <button v-else class="btn-pp btn-success" @click="stuAction(s.id,'unblacklist')">Restore</button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════ ADMIN DRIVES ══ -->
+    <div v-if="page==='admin-drives'">
+      <div class="page-title">Drive Approvals</div>
+      <div class="page-sub">Review and approve placement drives</div>
+      <div class="section-card">
+        <div v-if="loading" class="loading"><div class="spinner-border text-secondary"></div></div>
+        <div v-else style="padding:0">
+          <table class="pp-table">
             <thead><tr><th>Drive</th><th>Company</th><th>Job Title</th><th>Deadline</th><th>Status</th><th>Actions</th></tr></thead>
             <tbody>
               <tr v-for="d in allDrives" :key="d.id">
-                <td class="fw-semibold">{{ d.drive_name }}</td>
-                <td>{{ d.company_name }}</td>
-                <td>{{ d.job_title }}</td>
-                <td>{{ d.deadline }}</td>
-                <td><span :class="'badge-status status-' + d.status">{{ d.status }}</span></td>
+                <td class="fw7">{{d.drive_name}}</td>
+                <td>{{d.company_name}}</td>
+                <td>{{d.job_title}}</td>
+                <td>{{d.deadline}}</td>
+                <td><span :class="'sb sb-'+d.status">{{d.status}}</span></td>
                 <td>
-                  <button v-if="d.status==='pending'" class="btn btn-sm btn-success me-1" @click="driveAction(d.id,'approve')">Approve</button>
-                  <button v-if="d.status==='pending'" class="btn btn-sm btn-danger" @click="driveAction(d.id,'reject')">Reject</button>
-                  <span v-if="d.status!=='pending'" class="text-muted">—</span>
+                  <button v-if="d.status==='pending'" class="btn-pp btn-approve me-1" @click="driveAction(d.id,'approve')">Approve</button>
+                  <button v-if="d.status==='pending'" class="btn-pp btn-reject" @click="driveAction(d.id,'reject')">Reject</button>
+                  <span v-if="d.status!=='pending'" style="color:var(--text-muted);font-size:.8rem">—</span>
                 </td>
               </tr>
             </tbody>
           </table>
         </div>
       </div>
+    </div>
 
-      <!-- ══════════════════════════════════ ADMIN APPLICATIONS ══ -->
-      <div v-if="page === 'admin-applications'">
-        <div class="section-header"><i class="bi bi-file-earmark-check"></i> All Applications</div>
-        <div class="pp-loading" v-if="loading"><div class="spinner-border text-primary"></div></div>
-        <div v-else class="pp-table">
-          <table class="table table-hover mb-0">
-            <thead><tr><th>Student</th><th>Company</th><th>Job</th><th>Applied</th><th>Status</th></tr></thead>
+    <!-- ════════════════════════════════ ADMIN APPS ══ -->
+    <div v-if="page==='admin-apps'">
+      <div class="page-title">All Applications</div>
+      <div class="page-sub">Complete placement application history</div>
+      <div class="section-card">
+        <div v-if="loading" class="loading"><div class="spinner-border text-secondary"></div></div>
+        <div v-else style="padding:0">
+          <table class="pp-table">
+            <thead><tr><th>Student</th><th>Dept</th><th>Company</th><th>Job</th><th>Applied</th><th>Status</th></tr></thead>
             <tbody>
-              <tr v-for="a in allApplications" :key="a.id">
-                <td class="fw-semibold">{{ a.student_name }}</td>
-                <td>{{ a.company_name }}</td>
-                <td>{{ a.job_title }}</td>
-                <td>{{ a.applied_date }}</td>
-                <td><span :class="'badge-status status-' + a.status.toLowerCase()">{{ a.status }}</span></td>
+              <tr v-for="a in allApps" :key="a.id">
+                <td class="fw7">{{a.student_name}}</td>
+                <td>{{a.department}}</td>
+                <td>{{a.company_name}}</td>
+                <td>{{a.job_title}}</td>
+                <td>{{a.applied_date}}</td>
+                <td><span :class="'sb sb-'+a.status.toLowerCase()">{{a.status}}</span></td>
               </tr>
             </tbody>
           </table>
         </div>
       </div>
+    </div>
 
-      <!-- ══════════════════════════════════════ COMPANY DASHBOARD ══ -->
-      <div v-if="page === 'company-dashboard'">
-        <div class="section-header"><i class="bi bi-speedometer2"></i> Company Dashboard</div>
+    <!-- ══════════════════════════════ COMPANY DASHBOARD ══ -->
+    <div v-if="page==='co-dash'">
+      <div class="page-title">Dashboard</div>
+      <div class="page-sub" v-if="coPro">{{coPro.name}} — {{coPro.approval_status}}</div>
 
-        <div v-if="companyProfile" class="alert alert-info mb-4 d-flex align-items-center gap-3 rounded-3">
-          <i class="bi bi-buildings fs-2 text-primary"></i>
+      <div v-if="coPro" class="section-card" style="margin-bottom:1.25rem">
+        <div class="section-card-header"><h3>Company Info</h3></div>
+        <div class="section-card-body" style="display:flex;align-items:center;gap:1.25rem">
+          <div class="avatar">{{coPro.name?.[0]}}</div>
           <div>
-            <div class="fw-bold fs-5">{{ companyProfile.name }}</div>
-            <div class="text-muted small">{{ companyProfile.hr_contact }} · {{ companyProfile.website }}</div>
-            <span :class="'badge-status status-' + companyProfile.approval_status">{{ companyProfile.approval_status }}</span>
+            <div style="font-weight:800;font-size:1.1rem;color:var(--text-dark)">{{coPro.name}}</div>
+            <div style="color:var(--text-muted);font-size:.85rem">{{coPro.hr_contact}}</div>
+            <div style="color:var(--text-muted);font-size:.85rem">{{coPro.website}}</div>
+            <span :class="'sb mt-1 d-inline-block sb-'+coPro.approval_status">{{coPro.approval_status}}</span>
           </div>
-        </div>
-
-        <div class="d-flex align-items-center justify-content-between mb-3">
-          <div class="fw-bold fs-6">Your Placement Drives</div>
-          <button class="btn btn-primary btn-sm" @click="goto('company-create-drive')" v-if="companyProfile && companyProfile.approval_status==='approved'">
-            <i class="bi bi-plus-lg"></i> New Drive
-          </button>
-        </div>
-
-        <div class="pp-loading" v-if="loading"><div class="spinner-border text-primary"></div></div>
-        <div v-else-if="companyDrives.length === 0" class="text-center text-muted py-5">
-          <i class="bi bi-briefcase fs-1"></i><br>No drives yet.
-        </div>
-        <div v-else class="pp-table">
-          <table class="table table-hover mb-0">
-            <thead><tr><th>Drive</th><th>Job Title</th><th>Deadline</th><th>Applicants</th><th>Status</th><th>Actions</th></tr></thead>
-            <tbody>
-              <tr v-for="d in companyDrives" :key="d.id">
-                <td class="fw-semibold">{{ d.drive_name }}</td>
-                <td>{{ d.job_title }}</td>
-                <td>{{ d.deadline }}</td>
-                <td><span class="badge bg-primary">{{ d.applicant_count }}</span></td>
-                <td><span :class="'badge-status status-' + d.status">{{ d.status }}</span></td>
-                <td>
-                  <button class="btn btn-sm btn-outline-primary me-1" @click="viewApplicants(d.id)">
-                    <i class="bi bi-people"></i> Applicants
-                  </button>
-                  <button class="btn btn-sm btn-outline-secondary" @click="closeDrive(d.id)" v-if="d.status==='approved'">Close</button>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <!-- ══════════════════════════════════ COMPANY CREATE DRIVE ══ -->
-      <div v-if="page === 'company-create-drive'">
-        <div class="section-header"><i class="bi bi-plus-circle"></i> Create Placement Drive</div>
-        <div class="card shadow-sm" style="border-radius:12px;border:none;max-width:700px">
-          <div class="card-body p-4">
-            <div v-if="alert.msg" :class="'pp-alert ' + alert.type">{{ alert.msg }}</div>
-            <form @submit.prevent="doCreateDrive" novalidate>
-              <div class="row g-3">
-                <div class="col-md-6">
-                  <label class="form-label fw-semibold">Drive Name *</label>
-                  <input v-model="driveForm.drive_name" class="form-control" required placeholder="e.g. Campus Drive 2025"/>
-                </div>
-                <div class="col-md-6">
-                  <label class="form-label fw-semibold">Job Title *</label>
-                  <input v-model="driveForm.job_title" class="form-control" required placeholder="e.g. Software Engineer"/>
-                </div>
-                <div class="col-12">
-                  <label class="form-label fw-semibold">Job Description *</label>
-                  <textarea v-model="driveForm.job_description" class="form-control" rows="3" required placeholder="Describe the role…"></textarea>
-                </div>
-                <div class="col-md-6">
-                  <label class="form-label fw-semibold">Eligibility Criteria *</label>
-                  <input v-model="driveForm.eligibility" class="form-control" required placeholder="e.g. CSE/IT, CGPA ≥ 7.5, 2025 batch"/>
-                </div>
-                <div class="col-md-6">
-                  <label class="form-label fw-semibold">Application Deadline *</label>
-                  <input v-model="driveForm.deadline" type="date" class="form-control" required :min="today"/>
-                </div>
-                <div class="col-md-4">
-                  <label class="form-label fw-semibold">Salary / CTC</label>
-                  <input v-model="driveForm.salary" class="form-control" placeholder="e.g. ₹8 LPA"/>
-                </div>
-                <div class="col-md-4">
-                  <label class="form-label fw-semibold">Location</label>
-                  <input v-model="driveForm.location" class="form-control" placeholder="e.g. Hyderabad / Remote"/>
-                </div>
-                <div class="col-md-4">
-                  <label class="form-label fw-semibold">Interview Type</label>
-                  <select v-model="driveForm.interview_type" class="form-select">
-                    <option>In-person</option><option>Online</option><option>Hybrid</option>
-                  </select>
-                </div>
-              </div>
-              <button type="submit" class="btn btn-primary fw-semibold mt-4" :disabled="loading">
-                <span v-if="loading" class="spinner-border spinner-border-sm me-1"></span>
-                {{ loading ? 'Submitting…' : 'Submit for Admin Approval' }}
-              </button>
-              <button type="button" class="btn btn-outline-secondary ms-2 mt-4" @click="goto('company-dashboard')">Cancel</button>
-            </form>
-          </div>
-        </div>
-      </div>
-
-      <!-- ═══════════════════════════════════════ COMPANY APPLICANTS ══ -->
-      <div v-if="page === 'company-applicants'">
-        <div class="section-header">
-          <button class="btn btn-sm btn-outline-secondary me-2" @click="goto('company-dashboard')"><i class="bi bi-arrow-left"></i></button>
-          <i class="bi bi-people"></i> Applicants — {{ currentDrive ? currentDrive.job_title : '' }}
-        </div>
-        <div class="pp-loading" v-if="loading"><div class="spinner-border text-primary"></div></div>
-        <div v-else-if="driveApplicants.length === 0" class="text-center text-muted py-5">
-          <i class="bi bi-inbox fs-1"></i><br>No applicants yet.
-        </div>
-        <div v-else class="pp-table">
-          <table class="table table-hover mb-0">
-            <thead><tr><th>Name</th><th>Dept</th><th>CGPA</th><th>Email</th><th>Resume</th><th>Status</th><th>Update</th></tr></thead>
-            <tbody>
-              <tr v-for="a in driveApplicants" :key="a.id">
-                <td class="fw-semibold">{{ a.name }}</td>
-                <td>{{ a.department }}</td>
-                <td>{{ a.cgpa }}</td>
-                <td>{{ a.email }}</td>
-                <td>
-                  <a v-if="a.resume_path" :href="'/' + a.resume_path" target="_blank" class="btn btn-sm btn-outline-secondary">
-                    <i class="bi bi-file-pdf"></i>
-                  </a>
-                  <span v-else class="text-muted">—</span>
-                </td>
-                <td><span :class="'badge-status status-' + a.status.toLowerCase()">{{ a.status }}</span></td>
-                <td>
-                  <select class="form-select form-select-sm" style="min-width:130px" :value="a.status" @change="updateAppStatus(a.id, $event.target.value)">
-                    <option>Applied</option>
-                    <option>Shortlisted</option>
-                    <option>Selected</option>
-                    <option>Rejected</option>
-                  </select>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <!-- ══════════════════════════════════════ STUDENT DASHBOARD ══ -->
-      <div v-if="page === 'student-dashboard'">
-        <div class="section-header"><i class="bi bi-speedometer2"></i> Available Drives</div>
-
-        <div class="input-group mb-4" style="max-width:380px">
-          <span class="input-group-text"><i class="bi bi-search"></i></span>
-          <input v-model="driveSearch" class="form-control" placeholder="Search company or job title…"/>
-        </div>
-
-        <div class="pp-loading" v-if="loading"><div class="spinner-border text-primary"></div></div>
-        <div v-else-if="filteredStudentDrives.length === 0" class="text-center text-muted py-5">
-          <i class="bi bi-briefcase fs-1"></i><br>No open drives right now.
-        </div>
-        <div v-else class="row g-3">
-          <div class="col-12 col-md-6 col-lg-4" v-for="d in filteredStudentDrives" :key="d.id">
-            <div class="drive-card">
-              <div class="company-tag"><i class="bi bi-buildings me-1"></i>{{ d.company_name }}</div>
-              <div class="job-title">{{ d.job_title }}</div>
-              <div class="meta mb-2">
-                <i class="bi bi-calendar-event me-1"></i>Deadline: {{ d.deadline }}
-                <span v-if="d.salary" class="ms-2"><i class="bi bi-cash me-1"></i>{{ d.salary }}</span>
-              </div>
-              <div class="meta mb-3"><i class="bi bi-geo-alt me-1"></i>{{ d.location || 'Location TBD' }}</div>
-              <div v-if="appliedIds.includes(d.id)">
-                <span class="badge bg-success"><i class="bi bi-check-circle me-1"></i>Applied</span>
-              </div>
-              <div v-else class="d-flex gap-2">
-                <button class="btn btn-sm btn-primary" @click="applyDrive(d.id)">
-                  <i class="bi bi-send me-1"></i>Apply
-                </button>
-                <button class="btn btn-sm btn-outline-secondary" @click="viewDriveDetail(d.id)">Details</button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- ════════════════════════════════════ STUDENT DRIVE DETAIL ══ -->
-      <div v-if="page === 'student-drive-detail' && driveDetail">
-        <div class="section-header">
-          <button class="btn btn-sm btn-outline-secondary me-2" @click="goto('student-dashboard')"><i class="bi bi-arrow-left"></i></button>
-          <i class="bi bi-briefcase"></i> Drive Details
-        </div>
-        <div class="card shadow-sm" style="border-radius:12px;border:none;max-width:700px">
-          <div class="card-body p-4">
-            <div class="company-tag mb-1"><i class="bi bi-buildings me-1"></i>{{ driveDetail.company_name }}</div>
-            <h4 class="fw-bold mb-1">{{ driveDetail.job_title }}</h4>
-            <p class="text-muted mb-3">{{ driveDetail.drive_name }}</p>
-
-            <div class="row g-2 mb-3">
-              <div class="col-6"><strong>Deadline:</strong> {{ driveDetail.deadline }}</div>
-              <div class="col-6"><strong>Location:</strong> {{ driveDetail.location || 'TBD' }}</div>
-              <div class="col-6"><strong>Salary:</strong> {{ driveDetail.salary || 'Not disclosed' }}</div>
-              <div class="col-6"><strong>Interview:</strong> {{ driveDetail.interview_type }}</div>
-            </div>
-
-            <div class="mb-3">
-              <strong>Eligibility:</strong>
-              <p class="text-muted mt-1">{{ driveDetail.eligibility }}</p>
-            </div>
-            <div class="mb-4">
-              <strong>Job Description:</strong>
-              <p class="text-muted mt-1" style="white-space:pre-line">{{ driveDetail.job_description }}</p>
-            </div>
-
-            <div v-if="driveAlreadyApplied">
-              <span class="badge bg-success fs-6"><i class="bi bi-check-circle me-1"></i>You have already applied</span>
-            </div>
-            <button v-else class="btn btn-primary fw-semibold" @click="applyDrive(driveDetail.id)">
-              <i class="bi bi-send me-1"></i> Apply Now
+          <div style="margin-left:auto">
+            <button v-if="coPro.approval_status==='approved'" class="btn-pp btn-primary-pp" @click="go('co-new-drive')" style="padding:.6rem 1.25rem">
+              + Post New Drive
             </button>
           </div>
         </div>
       </div>
 
-      <!-- ═══════════════════════════════ STUDENT APPLICATIONS ══ -->
-      <div v-if="page === 'student-applications'">
-        <div class="section-header d-flex align-items-center justify-content-between">
-          <span><i class="bi bi-card-list"></i> My Applications</span>
-          <button class="btn btn-sm btn-outline-success" @click="triggerCsvExport" :disabled="exportLoading">
-            <span v-if="exportLoading" class="spinner-border spinner-border-sm me-1"></span>
-            <i v-else class="bi bi-download me-1"></i>
-            {{ exportLoading ? 'Exporting…' : 'Export as CSV' }}
-          </button>
+      <div class="section-card">
+        <div class="section-card-header">
+          <h3>Your Placement Drives</h3>
+          <span class="count-badge teal">{{coDrives.length}}</span>
         </div>
-
-        <div v-if="exportMsg" :class="'pp-alert ' + exportMsgType">{{ exportMsg }}</div>
-
-        <div class="pp-loading" v-if="loading"><div class="spinner-border text-primary"></div></div>
-        <div v-else-if="studentApplications.length === 0" class="text-center text-muted py-5">
-          <i class="bi bi-inbox fs-1"></i><br>You haven't applied to any drives yet.
-        </div>
-        <div v-else class="pp-table">
-          <table class="table table-hover mb-0">
-            <thead><tr><th>Company</th><th>Drive</th><th>Job</th><th>Applied On</th><th>Status</th></tr></thead>
+        <div v-if="loading" class="loading"><div class="spinner-border text-secondary"></div></div>
+        <div v-else-if="!coDrives.length" class="empty"><i class="bi bi-briefcase"></i>No drives posted yet.</div>
+        <div v-else style="padding:0">
+          <table class="pp-table">
+            <thead><tr><th>Drive</th><th>Job Title</th><th>Deadline</th><th>Applicants</th><th>Status</th><th>Actions</th></tr></thead>
             <tbody>
-              <tr v-for="a in studentApplications" :key="a.id">
-                <td class="fw-semibold">{{ a.company_name }}</td>
-                <td>{{ a.drive_name }}</td>
-                <td>{{ a.job_title }}</td>
-                <td>{{ a.applied_date }}</td>
-                <td><span :class="'badge-status status-' + a.status.toLowerCase()">{{ a.status }}</span></td>
+              <tr v-for="d in coDrives" :key="d.id">
+                <td class="fw7">{{d.drive_name}}</td>
+                <td>{{d.job_title}}</td>
+                <td>{{d.deadline}}</td>
+                <td><span class="count-badge teal">{{d.applicant_count}}</span></td>
+                <td><span :class="'sb sb-'+d.status">{{d.status}}</span></td>
+                <td>
+                  <button class="btn-pp btn-outline me-1" @click="viewApplicants(d.id)">View Applicants</button>
+                  <button v-if="d.status==='approved'" class="btn-pp btn-danger" @click="closeDrive(d.id)">Close</button>
+                </td>
               </tr>
             </tbody>
           </table>
         </div>
       </div>
+    </div>
 
-      <!-- ══════════════════════════════════════ STUDENT PROFILE ══ -->
-      <div v-if="page === 'student-profile'">
-        <div class="section-header"><i class="bi bi-person-circle"></i> My Profile</div>
-        <div class="card shadow-sm" style="border-radius:12px;border:none;max-width:560px">
-          <div class="card-body p-4">
-            <div v-if="alert.msg" :class="'pp-alert ' + alert.type">{{ alert.msg }}</div>
-            <form @submit.prevent="doUpdateProfile" v-if="studentProfile" novalidate>
-              <div class="row g-3">
-                <div class="col-md-6">
-                  <label class="form-label fw-semibold">Full Name</label>
-                  <input v-model="studentProfile.name" class="form-control" required/>
-                </div>
-                <div class="col-md-6">
-                  <label class="form-label fw-semibold">Email</label>
-                  <input v-model="studentProfile.email" type="email" class="form-control" required/>
-                </div>
-                <div class="col-md-6">
-                  <label class="form-label fw-semibold">Phone</label>
-                  <input v-model="studentProfile.phone" class="form-control"/>
-                </div>
-                <div class="col-md-3">
-                  <label class="form-label fw-semibold">Department</label>
-                  <select v-model="studentProfile.department" class="form-select">
-                    <option>CSE</option><option>IT</option><option>ECE</option>
-                    <option>EEE</option><option>MECH</option><option>CIVIL</option>
+    <!-- ══════════════════════════════ COMPANY NEW DRIVE ══ -->
+    <div v-if="page==='co-new-drive'">
+      <div class="page-title">Post New Drive</div>
+      <div class="page-sub">Fill in the details — admin will review before it goes live</div>
+      <div class="form-card">
+        <div v-if="alert.msg" :class="'pp-alert '+alert.type">{{alert.msg}}</div>
+        <form @submit.prevent="doCreateDrive" novalidate>
+          <div class="form-row cols-2">
+            <div class="form-group"><label>Drive Name *</label><input v-model="df.drive_name" required placeholder="e.g. Campus Drive 2025"/></div>
+            <div class="form-group"><label>Job Title *</label><input v-model="df.job_title" required placeholder="e.g. Software Engineer"/></div>
+          </div>
+          <div class="form-row cols-1">
+            <div class="form-group"><label>Job Description *</label><textarea v-model="df.job_description" required placeholder="Describe the role..."></textarea></div>
+          </div>
+          <div class="form-row cols-2">
+            <div class="form-group"><label>Eligibility Criteria *</label><input v-model="df.eligibility" required placeholder="e.g. CSE/IT, 2025 batch"/></div>
+            <div class="form-group"><label>Application Deadline *</label><input v-model="df.deadline" type="date" required :min="today"/></div>
+          </div>
+          <div class="form-row cols-3">
+            <div class="form-group"><label>Min CGPA</label><input v-model="df.min_cgpa" type="number" step="0.1" min="0" max="10" placeholder="0.0"/></div>
+            <div class="form-group"><label>Salary / CTC</label><input v-model="df.salary" placeholder="e.g. ₹8 LPA"/></div>
+            <div class="form-group"><label>Location</label><input v-model="df.location" placeholder="Hyderabad / Remote"/></div>
+          </div>
+          <div class="form-row cols-2">
+            <div class="form-group"><label>Departments</label><input v-model="df.departments" placeholder="ALL or CSE,IT,ECE"/></div>
+            <div class="form-group"><label>Interview Type</label>
+              <select v-model="df.interview_type">
+                <option>In-person</option><option>Online</option><option>Hybrid</option>
+              </select>
+            </div>
+          </div>
+          <div style="display:flex;gap:.75rem;margin-top:.5rem">
+            <button type="submit" class="btn-pp btn-primary-pp" :disabled="loading" style="padding:.65rem 1.5rem">
+              {{loading?'Submitting…':'Submit for Approval'}}
+            </button>
+            <button type="button" class="btn-pp btn-outline" @click="go('co-dash')" style="padding:.65rem 1.5rem">Cancel</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ═════════════════════════════ COMPANY APPLICANTS ══ -->
+    <div v-if="page==='co-applicants'">
+      <div style="display:flex;align-items:center;gap:.75rem;margin-bottom:.25rem">
+        <button class="btn-pp btn-outline" @click="go('co-dash')" style="padding:.35rem .85rem">← Back</button>
+        <div class="page-title" style="margin:0">Applicants</div>
+      </div>
+      <div class="page-sub" v-if="curDrive">{{curDrive.job_title}} — {{curDrive.drive_name}}</div>
+      <div class="section-card">
+        <div v-if="loading" class="loading"><div class="spinner-border text-secondary"></div></div>
+        <div v-else-if="!driveApps.length" class="empty"><i class="bi bi-inbox"></i>No applicants yet.</div>
+        <div v-else style="padding:0">
+          <table class="pp-table">
+            <thead><tr><th>Name</th><th>Dept</th><th>CGPA</th><th>Email</th><th>Resume</th><th>Status</th><th>Update</th></tr></thead>
+            <tbody>
+              <tr v-for="a in driveApps" :key="a.id">
+                <td class="fw7">{{a.name}}</td>
+                <td>{{a.department}}</td>
+                <td>{{a.cgpa}}</td>
+                <td>{{a.email}}</td>
+                <td>
+                  <a v-if="a.resume_path" :href="'/'+a.resume_path" target="_blank" class="btn-pp btn-outline" style="padding:.25rem .65rem;font-size:.75rem">View</a>
+                  <span v-else style="color:var(--text-muted)">—</span>
+                </td>
+                <td><span :class="'sb sb-'+a.status.toLowerCase()">{{a.status}}</span></td>
+                <td>
+                  <select style="border:1.5px solid var(--border);border-radius:7px;padding:.3rem .6rem;font-size:.8rem;outline:none"
+                    :value="a.status" @change="updateAppStatus(a.id,$event.target.value)">
+                    <option>Applied</option><option>Shortlisted</option>
+                    <option>Selected</option><option>Rejected</option>
                   </select>
-                </div>
-                <div class="col-md-3">
-                  <label class="form-label fw-semibold">CGPA</label>
-                  <input v-model="studentProfile.cgpa" type="number" step="0.01" min="0" max="10" class="form-control"/>
-                </div>
-                <div class="col-12">
-                  <label class="form-label fw-semibold">Upload Resume (PDF)</label>
-                  <input type="file" class="form-control" accept=".pdf,.doc,.docx" @change="onResumeChange"/>
-                  <div v-if="studentProfile.resume_path" class="mt-1 small text-success">
-                    <i class="bi bi-check-circle"></i> Resume on file.
-                    <a :href="'/' + studentProfile.resume_path" target="_blank">View</a>
-                  </div>
-                </div>
-              </div>
-              <button type="submit" class="btn btn-primary fw-semibold mt-4" :disabled="loading">
-                <span v-if="loading" class="spinner-border spinner-border-sm me-1"></span>
-                Save Changes
-              </button>
-            </form>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════════════════════════ STUDENT DASHBOARD ══ -->
+    <div v-if="page==='stu-dash'">
+      <div class="page-title">Available Placement Drives</div>
+      <div class="page-sub">Browse and apply for open placement opportunities</div>
+
+      <div class="search-bar" style="margin-bottom:1.25rem">
+        <input v-model="driveQ" placeholder="Search company, job title or location..."/>
+        <select v-model="filterDept" style="border:1.5px solid var(--border);border-radius:8px;padding:.55rem .75rem;font-size:.875rem;outline:none">
+          <option value="">All Departments</option>
+          <option>CSE</option><option>IT</option><option>ECE</option>
+          <option>EEE</option><option>MECH</option><option>CIVIL</option>
+        </select>
+      </div>
+
+      <div v-if="loading" class="loading"><div class="spinner-border text-secondary"></div></div>
+      <div v-else-if="!filteredDrives.length" class="empty" style="padding:4rem">
+        <i class="bi bi-briefcase"></i>No open drives match your search.
+      </div>
+      <div v-else class="drive-grid">
+        <div class="drive-card" v-for="d in filteredDrives" :key="d.id">
+          <div class="co-name">{{d.company_name}}</div>
+          <div class="job-title">{{d.job_title}}</div>
+          <div class="meta"><i class="bi bi-calendar-event" style="margin-right:.3rem"></i>Deadline: <b>{{d.deadline}}</b>
+            <span v-if="deadlineSoon(d.deadline)" class="closing-soon">CLOSING SOON</span>
+          </div>
+          <div class="meta" v-if="d.salary"><i class="bi bi-cash" style="margin-right:.3rem"></i>{{d.salary}}</div>
+          <div class="meta"><i class="bi bi-geo-alt" style="margin-right:.3rem"></i>{{d.location||'Location TBD'}}</div>
+          <div class="meta" style="margin-bottom:1rem"><i class="bi bi-mortarboard" style="margin-right:.3rem"></i>Min CGPA: {{d.min_cgpa||'Any'}}</div>
+          <div style="display:flex;gap:.5rem">
+            <span v-if="appliedIds.includes(d.id)" class="sb sb-approved" style="padding:.4rem .9rem">✓ Applied</span>
+            <template v-else>
+              <button class="btn-pp btn-primary-pp" @click="applyDrive(d.id)" style="padding:.4rem 1rem">Apply Now</button>
+              <button class="btn-pp btn-outline" @click="viewDrive(d.id)" style="padding:.4rem 1rem">Details</button>
+            </template>
           </div>
         </div>
       </div>
+    </div>
 
-    </div><!-- /pp-main -->
-  </div><!-- /main app shell -->
+    <!-- ════════════════════════════ STUDENT DRIVE DETAIL ══ -->
+    <div v-if="page==='stu-drive-detail' && driveDetail">
+      <div style="display:flex;align-items:center;gap:.75rem;margin-bottom:.25rem">
+        <button class="btn-pp btn-outline" @click="go('stu-dash')" style="padding:.35rem .85rem">← Back</button>
+        <div class="page-title" style="margin:0">Drive Details</div>
+      </div>
+      <div class="page-sub">{{driveDetail.company_name}}</div>
+      <div class="form-card" style="max-width:760px">
+        <div style="font-size:.75rem;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.4px;margin-bottom:.4rem">{{driveDetail.company_name}}</div>
+        <div style="font-size:1.4rem;font-weight:900;color:var(--text-dark);margin-bottom:.25rem">{{driveDetail.job_title}}</div>
+        <div style="color:var(--text-muted);margin-bottom:1.25rem">{{driveDetail.drive_name}}</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin-bottom:1.25rem">
+          <div><b>Deadline:</b> {{driveDetail.deadline}}</div>
+          <div><b>Location:</b> {{driveDetail.location||'TBD'}}</div>
+          <div><b>Salary:</b> {{driveDetail.salary||'Not disclosed'}}</div>
+          <div><b>Interview:</b> {{driveDetail.interview_type}}</div>
+          <div><b>Min CGPA:</b> {{driveDetail.min_cgpa||'Any'}}</div>
+          <div><b>Batch:</b> {{driveDetail.batch_year||'Any'}}</div>
+        </div>
+        <div style="margin-bottom:1rem"><b>Eligibility:</b><p style="color:var(--text-muted);margin-top:.35rem">{{driveDetail.eligibility}}</p></div>
+        <div style="margin-bottom:1.5rem"><b>Job Description:</b><p style="color:var(--text-muted);margin-top:.35rem;white-space:pre-line">{{driveDetail.job_description}}</p></div>
+        <span v-if="driveApplied" class="sb sb-approved" style="padding:.5rem 1.25rem;font-size:.85rem">✓ Already Applied</span>
+        <button v-else class="btn-pp btn-primary-pp" @click="applyDrive(driveDetail.id)" style="padding:.65rem 1.5rem">Apply Now</button>
+      </div>
+    </div>
+
+    <!-- ════════════════════════════ STUDENT APPLICATIONS ══ -->
+    <div v-if="page==='stu-apps'">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.25rem">
+        <div class="page-title">My Applications</div>
+        <button class="btn-pp btn-outline" @click="exportCsv" :disabled="exportLoad" style="padding:.5rem 1.1rem">
+          <span v-if="exportLoad">Exporting…</span>
+          <span v-else>⬇ Export CSV</span>
+        </button>
+      </div>
+      <div class="page-sub">Your complete placement application history</div>
+      <div v-if="exportMsg" :class="'pp-alert '+exportType">{{exportMsg}}</div>
+      <div class="section-card">
+        <div v-if="loading" class="loading"><div class="spinner-border text-secondary"></div></div>
+        <div v-else-if="!stuApps.length" class="empty"><i class="bi bi-inbox"></i>No applications yet.</div>
+        <div v-else style="padding:0">
+          <table class="pp-table">
+            <thead><tr><th>Company</th><th>Drive</th><th>Job Title</th><th>Deadline</th><th>Applied On</th><th>Status</th><th>Remark</th></tr></thead>
+            <tbody>
+              <tr v-for="a in stuApps" :key="a.id">
+                <td class="fw7">{{a.company_name}}</td>
+                <td>{{a.drive_name}}</td>
+                <td>{{a.job_title}}</td>
+                <td>{{a.deadline}}</td>
+                <td>{{a.applied_date}}</td>
+                <td><span :class="'sb sb-'+a.status.toLowerCase()">{{a.status}}</span></td>
+                <td style="color:var(--text-muted)">{{a.remark||'—'}}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════════════════════════ STUDENT PROFILE ══ -->
+    <div v-if="page==='stu-profile'">
+      <div class="page-title">My Profile</div>
+      <div class="page-sub">Update your personal information and resume</div>
+      <div class="form-card">
+        <div v-if="stuPro" style="display:flex;align-items:center;gap:1rem;margin-bottom:1.5rem">
+          <div class="avatar">{{stuPro.name?.[0]}}</div>
+          <div>
+            <div style="font-weight:800;font-size:1.1rem">{{stuPro.name}}</div>
+            <div style="color:var(--text-muted);font-size:.85rem">{{stuPro.department}} · Batch {{stuPro.batch_year}} · CGPA {{stuPro.cgpa}}</div>
+          </div>
+        </div>
+        <div v-if="alert.msg" :class="'pp-alert '+alert.type">{{alert.msg}}</div>
+        <form @submit.prevent="doUpdateProfile" v-if="stuPro" novalidate>
+          <div class="form-row cols-2">
+            <div class="form-group"><label>Full Name</label><input v-model="stuPro.name" required/></div>
+            <div class="form-group"><label>Email</label><input v-model="stuPro.email" type="email" required/></div>
+          </div>
+          <div class="form-row cols-3">
+            <div class="form-group"><label>Phone</label><input v-model="stuPro.phone" pattern="[0-9]{10}" maxlength="10"/></div>
+            <div class="form-group"><label>Department</label>
+              <select v-model="stuPro.department">
+                <option>CSE</option><option>IT</option><option>ECE</option>
+                <option>EEE</option><option>MECH</option><option>CIVIL</option>
+              </select>
+            </div>
+            <div class="form-group"><label>CGPA</label><input v-model="stuPro.cgpa" type="number" step="0.01" min="0" max="10"/></div>
+          </div>
+          <div class="form-row cols-1">
+            <div class="form-group">
+              <label>Upload Resume (PDF/DOC)</label>
+              <input type="file" accept=".pdf,.doc,.docx" @change="onResume"/>
+              <div v-if="stuPro.resume_path" style="margin-top:.4rem;font-size:.8rem;color:var(--accent)">
+                ✓ Resume on file. <a :href="'/'+stuPro.resume_path" target="_blank">View current</a>
+              </div>
+            </div>
+          </div>
+          <button type="submit" class="btn-pp btn-primary-pp" :disabled="loading" style="padding:.65rem 1.5rem">
+            {{loading?'Saving…':'Save Changes'}}
+          </button>
+        </form>
+      </div>
+    </div>
+
+  </main>
+</div><!-- /app-wrap -->
 </div><!-- /app -->
 
-<!-- Vue 3 CDN -->
 <script src="https://cdn.jsdelivr.net/npm/vue@3.4.21/dist/vue.global.prod.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-
 <script>
-const { createApp, ref, computed, onMounted, watch } = Vue;
-
+const {createApp,ref,computed,onMounted,nextTick}=Vue;
 createApp({
-  setup() {
-    // ── State ─────────────────────────────────────────
-    const page    = ref('login');
-    const loading = ref(false);
-    const alert   = ref({ msg: '', type: '' });
-    const user    = ref({ role: null, username: null, user_id: null });
-    const showPwd = ref(false);
-    const today   = new Date().toISOString().split('T')[0];
+  setup(){
+    const page=ref('login'),loading=ref(false),alert=ref({msg:'',type:''}),flash=ref({msg:'',type:''});
+    const user=ref({role:null,username:null,user_id:null});
+    const today=new Date().toISOString().split('T')[0];
 
-    // Forms
-    const loginForm = ref({ username: '', password: '' });
-    const sForm     = ref({ username:'', password:'', name:'', email:'', phone:'', department:'', cgpa:'' });
-    const cForm     = ref({ username:'', password:'', name:'', hr_contact:'', website:'' });
-    const driveForm = ref({ drive_name:'', job_title:'', job_description:'', eligibility:'', deadline:'', salary:'', location:'', interview_type:'In-person' });
+    const lf=ref({username:'',password:''});
+    const sf=ref({username:'',password:'',name:'',email:'',phone:'',department:'',cgpa:'',batch_year:new Date().getFullYear()});
+    const cf=ref({username:'',password:'',name:'',hr_contact:'',website:'',description:''});
+    const df=ref({drive_name:'',job_title:'',job_description:'',eligibility:'',min_cgpa:'',departments:'ALL',batch_year:'',deadline:'',salary:'',location:'',interview_type:'In-person'});
 
-    // Admin data
-    const stats             = ref({});
-    const pendingCompanies  = ref([]);
-    const pendingDrives     = ref([]);
-    const adminCompanies    = ref([]);
-    const adminStudents     = ref([]);
-    const allDrives         = ref([]);
-    const allApplications   = ref([]);
-    const searchQ           = ref('');
+    const stats=ref({}),pendCos=ref([]),pendDrives=ref([]),adminCos=ref([]),adminStus=ref([]),allDrives=ref([]),allApps=ref([]);
+    const searchQ=ref(''),searchType=ref('students'),searchResults=ref([]);
+    const coPro=ref(null),coDrives=ref([]),curDrive=ref(null),driveApps=ref([]);
+    const stuDrives=ref([]),appliedIds=ref([]),stuApps=ref([]),stuPro=ref(null);
+    const driveDetail=ref(null),driveApplied=ref(false),driveQ=ref(''),filterDept=ref('');
+    const resumeFile=ref(null),exportLoad=ref(false),exportMsg=ref(''),exportType=ref('info');
 
-    // Company data
-    const companyProfile = ref(null);
-    const companyDrives  = ref([]);
-    const currentDrive   = ref(null);
-    const driveApplicants = ref([]);
+    const showAlert=(msg,type='info',ms=4000)=>{alert.value={msg,type};if(ms)setTimeout(()=>alert.value={msg:'',type:''},ms);};
+    const showFlash=(msg,type='info',ms=3500)=>{flash.value={msg,type};if(ms)setTimeout(()=>flash.value={msg:'',type:''},ms);};
 
-    // Student data
-    const studentDrives      = ref([]);
-    const appliedIds          = ref([]);
-    const studentApplications = ref([]);
-    const studentProfile      = ref(null);
-    const driveDetail         = ref(null);
-    const driveAlreadyApplied = ref(false);
-    const driveSearch         = ref('');
-    const resumeFile          = ref(null);
-    const exportLoading       = ref(false);
-    const exportMsg           = ref('');
-    const exportMsgType       = ref('info');
-
-    // ── Helpers ───────────────────────────────────────
-    const showAlert = (msg, type='info', ms=4000) => {
-      alert.value = { msg, type };
-      if (ms) setTimeout(() => alert.value = { msg:'', type:'' }, ms);
-    };
-
-    const api = async (method, url, body=null, isForm=false) => {
-      const opts = {
-        method,
-        headers: isForm ? {} : { 'Content-Type': 'application/json' },
-        body: body ? (isForm ? body : JSON.stringify(body)) : undefined
-      };
-      const res  = await fetch(url, opts);
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Request failed');
+    const api=async(method,url,body=null,isForm=false)=>{
+      const res=await fetch(url,{method,headers:isForm?{}:{'Content-Type':'application/json'},body:body?(isForm?body:JSON.stringify(body)):undefined});
+      const data=await res.json();
+      if(!res.ok) throw new Error(data.error||'Request failed');
       return data;
     };
 
-    // ── Navigation ────────────────────────────────────
-    const goto = (p) => {
-      alert.value = { msg:'', type:'' };
-      page.value = p;
-      loadPageData(p);
-    };
+    const deadlineSoon=(dl)=>(new Date(dl)-new Date())/(86400000)<=3;
 
-    const goDashboard = () => {
-      if (user.value.role === 'admin')   goto('admin-dashboard');
-      if (user.value.role === 'company') goto('company-dashboard');
-      if (user.value.role === 'student') goto('student-dashboard');
-    };
-
-    // ── Load page data ────────────────────────────────
-    const loadPageData = async (p) => {
-      loading.value = true;
-      try {
-        if (p === 'admin-dashboard') {
-          [stats.value, pendingCompanies.value, pendingDrives.value] = await Promise.all([
-            api('GET', '/api/admin/stats'),
-            api('GET', '/api/admin/pending-companies'),
-            api('GET', '/api/admin/pending-drives')
-          ]);
+    const go=async(p)=>{
+      alert.value={msg:'',type:''};page.value=p;
+      loading.value=true;
+      try{
+        if(p==='admin-dash'){
+          const[s,pc,pd,st]=await Promise.all([api('GET','/api/admin/stats'),api('GET','/api/admin/pending-companies'),api('GET','/api/admin/pending-drives'),api('GET','/api/admin/students')]);
+          stats.value=s;pendCos.value=pc;pendDrives.value=pd;adminStus.value=st;
+          await nextTick();renderCharts(s);
         }
-        if (p === 'admin-companies') {
-          adminCompanies.value = await api('GET', '/api/admin/companies');
-        }
-        if (p === 'admin-students') {
-          adminStudents.value = await api('GET', '/api/admin/students');
-        }
-        if (p === 'admin-drives') {
-          allDrives.value = await api('GET', '/api/admin/pending-drives');
-        }
-        if (p === 'admin-applications') {
-          allApplications.value = await api('GET', '/api/admin/applications');
-        }
-        if (p === 'company-dashboard') {
-          [companyProfile.value, companyDrives.value] = await Promise.all([
-            api('GET', '/api/company/profile'),
-            api('GET', '/api/company/drives')
-          ]);
-        }
-        if (p === 'student-dashboard') {
-          const data = await api('GET', '/api/student/drives');
-          studentDrives.value = data.drives;
-          appliedIds.value    = data.applied_ids;
-        }
-        if (p === 'student-applications') {
-          studentApplications.value = await api('GET', '/api/student/applications');
-        }
-        if (p === 'student-profile') {
-          studentProfile.value = await api('GET', '/api/student/profile');
-        }
-      } catch (e) {
-        showAlert(e.message, 'error');
-      } finally {
-        loading.value = false;
-      }
+        if(p==='admin-cos'||p==='admin-all-cos') adminCos.value=await api('GET','/api/admin/companies');
+        if(p==='admin-stus') adminStus.value=await api('GET','/api/admin/students');
+        if(p==='admin-drives') allDrives.value=await api('GET','/api/admin/drives');
+        if(p==='admin-apps') allApps.value=await api('GET','/api/admin/applications');
+        if(p==='co-dash'){const[pr,dr]=await Promise.all([api('GET','/api/company/profile'),api('GET','/api/company/drives')]);coPro.value=pr;coDrives.value=dr;}
+        if(p==='stu-dash'){const d=await api('GET','/api/student/drives');stuDrives.value=d.drives;appliedIds.value=d.applied_ids;}
+        if(p==='stu-apps') stuApps.value=await api('GET','/api/student/applications');
+        if(p==='stu-profile') stuPro.value=await api('GET','/api/student/profile');
+      }catch(e){showFlash(e.message,'error');}
+      finally{loading.value=false;}
     };
 
-    // ── Auth ──────────────────────────────────────────
-    const doLogin = async () => {
-      loading.value = true;
-      try {
-        const data = await api('POST', '/api/login', loginForm.value);
-        user.value = { role: data.role, username: data.username, user_id: data.user_id };
-        loginForm.value = { username:'', password:'' };
-        goDashboard();
-      } catch (e) {
-        showAlert(e.message, 'error');
-      } finally { loading.value = false; }
+    const goDash=()=>{
+      if(user.value.role==='admin') go('admin-dash');
+      if(user.value.role==='company') go('co-dash');
+      if(user.value.role==='student') go('stu-dash');
     };
 
-    const doLogout = async () => {
-      await api('POST', '/api/logout');
-      user.value = { role:null, username:null };
-      goto('login');
+    const renderCharts=(s)=>{
+      ['statusChart','driveChart'].forEach(id=>{const c=Chart.getChart(id);if(c)c.destroy();});
+      new Chart(document.getElementById('statusChart'),{type:'bar',data:{labels:['Total','Selected'],datasets:[{data:[s.applications||0,s.selected||0],backgroundColor:['#0d2b2b','#4db8b8'],borderRadius:6}]},options:{responsive:true,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true}}}});
+      new Chart(document.getElementById('driveChart'),{type:'doughnut',data:{labels:['Approved','Pending'],datasets:[{data:[s.approved_drives||0,(s.drives||0)-(s.approved_drives||0)],backgroundColor:['#0d2b2b','#e2e8f0']}]},options:{responsive:true,plugins:{legend:{position:'bottom'}}}});
     };
 
-    const checkSession = async () => {
-      try {
-        const data = await api('GET', '/api/me');
-        if (data.authenticated) {
-          user.value = { role: data.role, username: data.username, user_id: data.user_id };
-          goDashboard();
-        }
-      } catch (_) {}
-    };
+    const doLogin=async()=>{loading.value=true;try{const d=await api('POST','/api/login',lf.value);user.value={role:d.role,username:d.username,user_id:d.user_id};lf.value={username:'',password:''};goDash();}catch(e){showAlert(e.message,'error');}finally{loading.value=false;}};
+    const doLogout=async()=>{await api('POST','/api/logout').catch(()=>{});user.value={role:null,username:null};go('login');};
+    const checkSession=async()=>{try{const d=await api('GET','/api/me');if(d.authenticated){user.value={role:d.role,username:d.username,user_id:d.user_id};goDash();}}catch(_){}};
 
-    // ── Register ──────────────────────────────────────
-    const doRegisterStudent = async () => {
-      loading.value = true;
-      try {
-        const data = await api('POST', '/api/register/student', sForm.value);
-        showAlert(data.message, 'success', 0);
-        sForm.value = { username:'', password:'', name:'', email:'', phone:'', department:'', cgpa:'' };
-        setTimeout(() => goto('login'), 1800);
-      } catch (e) {
-        showAlert(e.message, 'error');
-      } finally { loading.value = false; }
-    };
+    const doRegStudent=async()=>{loading.value=true;try{const d=await api('POST','/api/register/student',sf.value);showAlert(d.message,'success',0);setTimeout(()=>go('login'),1800);}catch(e){showAlert(e.message,'error');}finally{loading.value=false;}};
+    const doRegCompany=async()=>{loading.value=true;try{const d=await api('POST','/api/register/company',cf.value);showAlert(d.message,'success',0);setTimeout(()=>go('login'),1800);}catch(e){showAlert(e.message,'error');}finally{loading.value=false;}};
 
-    const doRegisterCompany = async () => {
-      loading.value = true;
-      try {
-        const data = await api('POST', '/api/register/company', cForm.value);
-        showAlert(data.message, 'success', 0);
-        cForm.value = { username:'', password:'', name:'', hr_contact:'', website:'' };
-        setTimeout(() => goto('login'), 1800);
-      } catch (e) {
-        showAlert(e.message, 'error');
-      } finally { loading.value = false; }
+    const doSearch=async()=>{
+      const url=searchType.value==='students'?`/api/admin/students?q=${encodeURIComponent(searchQ.value)}`:`/api/admin/companies?q=${encodeURIComponent(searchQ.value)}`;
+      searchResults.value=await api('GET',url);
     };
+    const searchStus=async()=>{adminStus.value=await api('GET',`/api/admin/students?q=${encodeURIComponent(searchQ.value)}`);};
 
-    // ── Admin actions ─────────────────────────────────
-    const companyAction = async (id, action) => {
-      try {
-        const data = await api('POST', `/api/admin/company/${id}/${action}`);
-        showAlert(data.message, 'success');
-        loadPageData(page.value);
-      } catch (e) { showAlert(e.message, 'error'); }
-    };
+    const coAction=async(id,action)=>{try{const d=await api('POST',`/api/admin/company/${id}/${action}`);showFlash(d.message,'success');go(page.value);}catch(e){showFlash(e.message,'error');}};
+    const driveAction=async(id,action)=>{try{const d=await api('POST',`/api/admin/drive/${id}/${action}`);showFlash(d.message,'success');go(page.value);}catch(e){showFlash(e.message,'error');}};
+    const stuAction=async(id,action)=>{try{const d=await api('POST',`/api/admin/student/${id}/${action}`);showFlash(d.message,'success');go(page.value);}catch(e){showFlash(e.message,'error');}};
 
-    const driveAction = async (id, action) => {
-      try {
-        const data = await api('POST', `/api/admin/drive/${id}/${action}`);
-        showAlert(data.message, 'success');
-        loadPageData(page.value);
-      } catch (e) { showAlert(e.message, 'error'); }
-    };
+    const doCreateDrive=async()=>{loading.value=true;try{const d=await api('POST','/api/company/drives',df.value);showAlert(d.message,'success');setTimeout(()=>go('co-dash'),1200);}catch(e){showAlert(e.message,'error');}finally{loading.value=false;}};
+    const closeDrive=async(id)=>{if(!confirm('Close this drive?'))return;try{const d=await api('POST',`/api/company/drives/${id}/close`);showFlash(d.message,'info');go('co-dash');}catch(e){showFlash(e.message,'error');}};
+    const viewApplicants=async(id)=>{loading.value=true;try{const d=await api('GET',`/api/company/drives/${id}/applicants`);curDrive.value=d.drive;driveApps.value=d.applicants;page.value='co-applicants';}catch(e){showFlash(e.message,'error');}finally{loading.value=false;}};
+    const updateAppStatus=async(appId,status)=>{try{const d=await api('PATCH',`/api/company/application/${appId}`,{status});showFlash(d.message,'success');const i=driveApps.value.findIndex(a=>a.id===appId);if(i!==-1)driveApps.value[i].status=status;}catch(e){showFlash(e.message,'error');}};
 
-    const studentAction = async (id, action) => {
-      try {
-        const data = await api('POST', `/api/admin/student/${id}/${action}`);
-        showAlert(data.message, 'success');
-        loadPageData(page.value);
-      } catch (e) { showAlert(e.message, 'error'); }
-    };
-
-    const searchAdminCompanies = async () => {
-      adminCompanies.value = await api('GET', `/api/admin/companies?q=${encodeURIComponent(searchQ.value)}`);
-    };
-    const searchAdminStudents = async () => {
-      adminStudents.value = await api('GET', `/api/admin/students?q=${encodeURIComponent(searchQ.value)}`);
-    };
-
-    // ── Company actions ───────────────────────────────
-    const doCreateDrive = async () => {
-      loading.value = true;
-      try {
-        const data = await api('POST', '/api/company/drives', driveForm.value);
-        showAlert(data.message, 'success');
-        driveForm.value = { drive_name:'', job_title:'', job_description:'', eligibility:'', deadline:'', salary:'', location:'', interview_type:'In-person' };
-        setTimeout(() => goto('company-dashboard'), 1200);
-      } catch (e) {
-        showAlert(e.message, 'error');
-      } finally { loading.value = false; }
-    };
-
-    const closeDrive = async (id) => {
-      if (!confirm('Close this drive? Students will no longer be able to apply.')) return;
-      try {
-        const data = await api('POST', `/api/company/drives/${id}/close`);
-        showAlert(data.message, 'info');
-        loadPageData('company-dashboard');
-      } catch (e) { showAlert(e.message, 'error'); }
-    };
-
-    const viewApplicants = async (driveId) => {
-      loading.value = true;
-      try {
-        const data = await api('GET', `/api/company/drives/${driveId}/applicants`);
-        currentDrive.value    = data.drive;
-        driveApplicants.value = data.applicants;
-        page.value = 'company-applicants';
-      } catch (e) { showAlert(e.message, 'error'); }
-      finally { loading.value = false; }
-    };
-
-    const updateAppStatus = async (appId, status) => {
-      try {
-        const data = await api('PATCH', `/api/company/application/${appId}`, { status });
-        showAlert(data.message, 'success');
-        // Refresh local list
-        const idx = driveApplicants.value.findIndex(a => a.id === appId);
-        if (idx !== -1) driveApplicants.value[idx].status = status;
-      } catch (e) { showAlert(e.message, 'error'); }
-    };
-
-    // ── Student actions ───────────────────────────────
-    const filteredStudentDrives = computed(() => {
-      const q = driveSearch.value.toLowerCase();
-      if (!q) return studentDrives.value;
-      return studentDrives.value.filter(d =>
-        d.company_name.toLowerCase().includes(q) ||
-        d.job_title.toLowerCase().includes(q) ||
-        (d.location || '').toLowerCase().includes(q)
-      );
+    const filteredDrives=computed(()=>{
+      let list=[...stuDrives.value];
+      const q=driveQ.value.toLowerCase();
+      if(q) list=list.filter(d=>d.company_name.toLowerCase().includes(q)||d.job_title.toLowerCase().includes(q)||(d.location||'').toLowerCase().includes(q));
+      if(filterDept.value) list=list.filter(d=>{const dep=(d.departments||'ALL').toUpperCase();return dep==='ALL'||dep.includes(filterDept.value.toUpperCase());});
+      return list;
     });
 
-    const applyDrive = async (driveId) => {
-      try {
-        const data = await api('POST', `/api/student/apply/${driveId}`);
-        showAlert(data.message, 'success');
-        appliedIds.value.push(driveId);
-        if (driveDetail.value && driveDetail.value.id === driveId) {
-          driveAlreadyApplied.value = true;
-        }
-      } catch (e) { showAlert(e.message, 'error'); }
-    };
+    const applyDrive=async(id)=>{try{const d=await api('POST',`/api/student/apply/${id}`);showFlash(d.message,'success');appliedIds.value.push(id);if(driveDetail.value?.id===id)driveApplied.value=true;}catch(e){showFlash(e.message,'error');}};
+    const viewDrive=async(id)=>{loading.value=true;try{const d=await api('GET',`/api/student/drives/${id}`);driveDetail.value=d.drive;driveApplied.value=d.already_applied;page.value='stu-drive-detail';}catch(e){showFlash(e.message,'error');}finally{loading.value=false;}};
+    const doUpdateProfile=async()=>{loading.value=true;try{await api('PATCH','/api/student/profile',{name:stuPro.value.name,email:stuPro.value.email,phone:stuPro.value.phone,department:stuPro.value.department,cgpa:stuPro.value.cgpa,batch_year:stuPro.value.batch_year});if(resumeFile.value){const fd=new FormData();fd.append('resume',resumeFile.value);const res=await fetch('/api/student/resume',{method:'POST',body:fd});const rd=await res.json();if(!res.ok)throw new Error(rd.error);stuPro.value.resume_path=rd.resume_path;resumeFile.value=null;}showAlert('Profile updated!','success');}catch(e){showAlert(e.message,'error');}finally{loading.value=false;}};
+    const onResume=(e)=>{resumeFile.value=e.target.files[0]||null;};
+    const exportCsv=async()=>{exportLoad.value=true;exportMsg.value='';try{const d=await api('POST','/api/student/export-csv');exportMsg.value=d.message;exportType.value='success';const poll=setInterval(async()=>{try{const s=await api('GET',`/api/student/export-status/${d.task_id}`);if(s.state==='SUCCESS'){clearInterval(poll);exportLoad.value=false;exportMsg.value='✅ Export done! Check your email.';}else if(s.state==='FAILURE'){clearInterval(poll);exportLoad.value=false;exportMsg.value='Export failed.';exportType.value='error';}}catch(_){clearInterval(poll);exportLoad.value=false;}},3000);}catch(e){exportMsg.value=e.message;exportType.value='error';exportLoad.value=false;}};
 
-    const viewDriveDetail = async (driveId) => {
-      loading.value = true;
-      try {
-        const data = await api('GET', `/api/student/drives/${driveId}`);
-        driveDetail.value        = data.drive;
-        driveAlreadyApplied.value = data.already_applied;
-        page.value = 'student-drive-detail';
-      } catch (e) { showAlert(e.message, 'error'); }
-      finally { loading.value = false; }
-    };
+    onMounted(()=>checkSession());
 
-    const doUpdateProfile = async () => {
-      loading.value = true;
-      try {
-        // Update text fields
-        await api('PATCH', '/api/student/profile', {
-          name:       studentProfile.value.name,
-          email:      studentProfile.value.email,
-          phone:      studentProfile.value.phone,
-          department: studentProfile.value.department,
-          cgpa:       studentProfile.value.cgpa
-        });
-
-        // Upload resume if selected
-        if (resumeFile.value) {
-          const fd = new FormData();
-          fd.append('resume', resumeFile.value);
-          const res = await fetch('/api/student/resume', { method:'POST', body: fd });
-          const rdata = await res.json();
-          if (!res.ok) throw new Error(rdata.error);
-          studentProfile.value.resume_path = rdata.resume_path;
-          resumeFile.value = null;
-        }
-
-        showAlert('Profile updated!', 'success');
-      } catch (e) {
-        showAlert(e.message, 'error');
-      } finally { loading.value = false; }
-    };
-
-    const onResumeChange = (e) => { resumeFile.value = e.target.files[0] || null; };
-
-    // ── CSV Export ────────────────────────────────────
-    const triggerCsvExport = async () => {
-      exportLoading.value = true;
-      exportMsg.value = '';
-      try {
-        const data = await api('POST', '/api/student/export-csv');
-        exportMsg.value     = data.message;
-        exportMsgType.value = 'success';
-
-        // Poll task status every 3s to confirm completion
-        const taskId = data.task_id;
-        const poll = setInterval(async () => {
-          try {
-            const status = await api('GET', `/api/student/export-status/${taskId}`);
-            if (status.state === 'SUCCESS') {
-              clearInterval(poll);
-              exportLoading.value = false;
-              exportMsg.value = '✅ Export done! Check your email for the CSV.';
-              exportMsgType.value = 'success';
-            } else if (status.state === 'FAILURE') {
-              clearInterval(poll);
-              exportLoading.value = false;
-              exportMsg.value = 'Export failed. Please try again.';
-              exportMsgType.value = 'error';
-            }
-          } catch (_) { clearInterval(poll); exportLoading.value = false; }
-        }, 3000);
-
-      } catch (e) {
-        exportMsg.value     = e.message;
-        exportMsgType.value = 'error';
-        exportLoading.value = false;
-      }
-    };
-
-    // ── Init ──────────────────────────────────────────
-    onMounted(() => { checkSession(); });
-
-    return {
-      page, loading, alert, user, showPwd, today,
-      loginForm, sForm, cForm, driveForm,
-      stats, pendingCompanies, pendingDrives,
-      adminCompanies, adminStudents, allDrives, allApplications, searchQ,
-      companyProfile, companyDrives, currentDrive, driveApplicants,
-      studentDrives, appliedIds, studentApplications, studentProfile,
-      driveDetail, driveAlreadyApplied, driveSearch,
-      filteredStudentDrives,
-      goto, goDashboard,
-      doLogin, doLogout,
-      doRegisterStudent, doRegisterCompany,
-      companyAction, driveAction, studentAction,
-      searchAdminCompanies, searchAdminStudents,
-      doCreateDrive, closeDrive, viewApplicants, updateAppStatus,
-      applyDrive, viewDriveDetail,
-      doUpdateProfile, onResumeChange,
-      exportLoading, exportMsg, exportMsgType, triggerCsvExport
-    };
+    return{page,loading,alert,flash,user,today,lf,sf,cf,df,stats,pendCos,pendDrives,adminCos,adminStus,allDrives,allApps,searchQ,searchType,searchResults,coPro,coDrives,curDrive,driveApps,stuDrives,appliedIds,stuApps,stuPro,driveDetail,driveApplied,driveQ,filterDept,exportLoad,exportMsg,exportType,filteredDrives,deadlineSoon,go,doLogin,doLogout,doRegStudent,doRegCompany,doSearch,searchStus,coAction,driveAction,stuAction,doCreateDrive,closeDrive,viewApplicants,updateAppStatus,applyDrive,viewDrive,doUpdateProfile,onResume,exportCsv};
   }
 }).mount('#app');
 </script>
